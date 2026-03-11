@@ -1,8 +1,35 @@
+"use client";
+import { useState } from "react";
 import Link from "next/link";
-import { RESERVATIONS, BOOKS } from "@/lib/mock-data";
+import { RESERVATIONS as INITIAL_RESERVATIONS, BOOKS } from "@/lib/mock-data";
+
+type Reservation = typeof INITIAL_RESERVATIONS[0];
+
+function Toast({ msg, onClose }: { msg: string; onClose: () => void }) {
+  return (
+    <div className="fixed bottom-6 right-6 z-50 flex items-center gap-3 rounded-xl border border-emerald-200 bg-emerald-50 px-5 py-3 shadow-lg animate-scaleIn">
+      <span className="text-emerald-600">✅</span>
+      <span className="text-sm font-medium text-emerald-800">{msg}</span>
+      <button onClick={onClose} className="ml-2 text-emerald-400 hover:text-emerald-600 text-xs">✕</button>
+    </div>
+  );
+}
 
 export default function ReservationsPage() {
-  const active = RESERVATIONS.filter((r) => r.status === "pending" || r.status === "ready");
+  const [reservations, setReservations] = useState<Reservation[]>(INITIAL_RESERVATIONS);
+  const [toast, setToast] = useState("");
+
+  function showToast(msg: string) {
+    setToast(msg);
+    setTimeout(() => setToast(""), 3500);
+  }
+
+  const active = reservations.filter((r) => r.status === "pending" || r.status === "ready");
+
+  function cancelReservation(id: number, title: string) {
+    setReservations((prev) => prev.map((r) => r.id === id ? { ...r, status: "cancelled" } : r));
+    showToast(`Reservation for "${title}" cancelled.`);
+  }
 
   function getBook(id: number) {
     return BOOKS.find((b) => b.id === id);
@@ -17,12 +44,13 @@ export default function ReservationsPage() {
 
   return (
     <div className="space-y-6">
+      {toast && <Toast msg={toast} onClose={() => setToast("")} />}
+
       <div>
         <h1 className="text-2xl font-bold text-slate-900">🔖 Reservations</h1>
         <p className="mt-1 text-sm text-slate-500">Manage your book reservations and queue position.</p>
       </div>
 
-      {/* Summary */}
       <div className="grid gap-4 md:grid-cols-3">
         {[
           { label: "Active Reservations", value: active.length, icon: "🔖", bg: "#eff6ff" },
@@ -30,9 +58,7 @@ export default function ReservationsPage() {
           { label: "In Queue", value: active.filter((r) => r.status === "pending").length, icon: "⏳", bg: "#fffbeb" },
         ].map((s) => (
           <div key={s.label} className="stat-card rounded-xl border border-slate-200 bg-white p-4 flex items-center gap-4">
-            <div className="flex h-12 w-12 items-center justify-center rounded-xl text-2xl" style={{ background: s.bg }}>
-              {s.icon}
-            </div>
+            <div className="flex h-12 w-12 items-center justify-center rounded-xl text-2xl" style={{ background: s.bg }}>{s.icon}</div>
             <div>
               <p className="text-2xl font-bold text-slate-900">{s.value}</p>
               <p className="text-sm text-slate-500">{s.label}</p>
@@ -41,7 +67,6 @@ export default function ReservationsPage() {
         ))}
       </div>
 
-      {/* Reservations list */}
       <div className="rounded-xl border border-slate-200 bg-white overflow-hidden">
         <div className="border-b border-slate-100 bg-slate-50 px-5 py-3">
           <h2 className="font-semibold text-slate-900">Active Reservations</h2>
@@ -81,7 +106,10 @@ export default function ReservationsPage() {
                     <span className={`rounded-full px-3 py-1 text-xs font-semibold ${cfg.bg} ${cfg.text}`}>
                       {cfg.icon} {cfg.label}
                     </span>
-                    <button className="rounded-lg border border-red-200 px-3 py-1.5 text-xs font-medium text-red-600 hover:bg-red-50 transition-colors">
+                    <button
+                      onClick={() => cancelReservation(r.id, r.bookTitle)}
+                      className="rounded-lg border border-red-200 px-3 py-1.5 text-xs font-medium text-red-600 hover:bg-red-50 transition-colors"
+                    >
                       Cancel
                     </button>
                   </div>
@@ -92,13 +120,12 @@ export default function ReservationsPage() {
         )}
       </div>
 
-      {/* Info box */}
       <div className="rounded-xl border border-blue-100 bg-blue-50 p-4 text-sm text-blue-800">
         <p className="font-semibold">📌 Reservation Policy</p>
         <ul className="mt-2 space-y-1 text-xs text-blue-700">
           <li>• Ready reservations must be picked up within <strong>3 days</strong> or they expire.</li>
           <li>• You can reserve up to <strong>3 books</strong> at a time.</li>
-          <li>• You'll be emailed when your reserved book becomes available.</li>
+          <li>• You&apos;ll be emailed when your reserved book becomes available.</li>
         </ul>
       </div>
     </div>

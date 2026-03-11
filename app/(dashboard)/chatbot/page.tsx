@@ -1,6 +1,6 @@
-import { redirect } from "next/navigation";
+import AIAssistantView from "@/components/features/AIAssistantView";
 
-// Legacy /chatbot route — redirects to the current AI assistant page
+// Legacy /chatbot route — renders the AI assistant within the dashboard layout
 export default function ChatbotLegacyPage() {
-  redirect("/ai-assistant");
+  return <AIAssistantView isPublic={false} />;
 }

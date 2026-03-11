@@ -1,19 +1,132 @@
 "use client";
 import { useState } from "react";
-import { BOOKS } from "@/lib/mock-data";
+import { BOOKS as INITIAL_BOOKS } from "@/lib/mock-data";
+
+type Book = typeof INITIAL_BOOKS[0];
+
+type EditForm = {
+  title: string;
+  author: string;
+  genre: string;
+  shelfLocation: string;
+  totalCopies: string;
+};
+
+function Toast({ msg, onClose }: { msg: string; onClose: () => void }) {
+  return (
+    <div className="fixed bottom-6 right-6 z-50 flex items-center gap-3 rounded-xl border border-emerald-200 bg-emerald-50 px-5 py-3 shadow-lg animate-scaleIn">
+      <span className="text-emerald-600">✅</span>
+      <span className="text-sm font-medium text-emerald-800">{msg}</span>
+      <button onClick={onClose} className="ml-2 text-emerald-400 hover:text-emerald-600 text-xs">✕</button>
+    </div>
+  );
+}
+
+function ConfirmDialog({ message, onConfirm, onCancel }: { message: string; onConfirm: () => void; onCancel: () => void }) {
+  return (
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-sm">
+      <div className="w-full max-w-sm animate-scaleIn rounded-2xl border border-slate-200 bg-white p-6 shadow-2xl">
+        <p className="text-sm text-slate-700">{message}</p>
+        <div className="mt-5 flex gap-3">
+          <button onClick={onCancel} className="flex-1 rounded-xl border border-slate-300 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50">Cancel</button>
+          <button onClick={onConfirm} className="flex-1 rounded-xl bg-red-600 py-2 text-sm font-semibold text-white hover:bg-red-700">Delete</button>
+        </div>
+      </div>
+    </div>
+  );
+}
 
 export default function ManageBooksPage() {
+  const [books, setBooks] = useState<Book[]>(INITIAL_BOOKS);
   const [search, setSearch] = useState("");
   const [showAdd, setShowAdd] = useState(false);
+  const [editBook, setEditBook] = useState<Book | null>(null);
+  const [deleteBook, setDeleteBook] = useState<Book | null>(null);
+  const [toast, setToast] = useState("");
+  const [addForm, setAddForm] = useState<EditForm>({ title: "", author: "", genre: "", shelfLocation: "", totalCopies: "1" });
+  const [editForm, setEditForm] = useState<EditForm>({ title: "", author: "", genre: "", shelfLocation: "", totalCopies: "1" });
 
-  const filtered = BOOKS.filter(
-    b => b.title.toLowerCase().includes(search.toLowerCase()) ||
-    b.author.toLowerCase().includes(search.toLowerCase()) ||
-    b.genre.toLowerCase().includes(search.toLowerCase())
+  const filtered = books.filter(
+    (b) =>
+      b.title.toLowerCase().includes(search.toLowerCase()) ||
+      b.author.toLowerCase().includes(search.toLowerCase()) ||
+      b.genre.toLowerCase().includes(search.toLowerCase())
   );
+
+  function showToast(msg: string) {
+    setToast(msg);
+    setTimeout(() => setToast(""), 3500);
+  }
+
+  function handleAdd() {
+    if (!addForm.title.trim()) return;
+    const newBook: Book = {
+      id: Date.now(),
+      title: addForm.title,
+      author: addForm.author || "Unknown",
+      genre: addForm.genre || "General",
+      shelfLocation: addForm.shelfLocation || "A1",
+      totalCopies: parseInt(addForm.totalCopies) || 1,
+      availableCopies: parseInt(addForm.totalCopies) || 1,
+      isbn: "N/A",
+      published: new Date().getFullYear(),
+      pages: 0,
+      rating: 3,
+      description: "",
+      coverColor: "#64748b",
+      coverText: addForm.title.slice(0, 2).toUpperCase(),
+      tags: [],
+    };
+    setBooks((prev) => [newBook, ...prev]);
+    setShowAdd(false);
+    setAddForm({ title: "", author: "", genre: "", shelfLocation: "", totalCopies: "1" });
+    showToast(`"${newBook.title}" added to catalog.`);
+  }
+
+  function openEdit(book: Book) {
+    setEditBook(book);
+    setEditForm({
+      title: book.title,
+      author: book.author,
+      genre: book.genre,
+      shelfLocation: book.shelfLocation,
+      totalCopies: String(book.totalCopies),
+    });
+  }
+
+  function handleEdit() {
+    if (!editBook) return;
+    setBooks((prev) =>
+      prev.map((b) =>
+        b.id === editBook.id
+          ? { ...b, title: editForm.title, author: editForm.author, genre: editForm.genre, shelfLocation: editForm.shelfLocation, totalCopies: parseInt(editForm.totalCopies) || b.totalCopies }
+          : b
+      )
+    );
+    setEditBook(null);
+    showToast("Book updated successfully.");
+  }
+
+  function handleDelete() {
+    if (!deleteBook) return;
+    setBooks((prev) => prev.filter((b) => b.id !== deleteBook.id));
+    showToast(`"${deleteBook.title}" removed from catalog.`);
+    setDeleteBook(null);
+  }
+
+  const fieldClass = "w-full rounded-lg border border-slate-300 bg-slate-50 px-3 py-2 text-sm focus:border-blue-400 focus:bg-white focus:outline-none";
 
   return (
     <div className="space-y-6">
+      {toast && <Toast msg={toast} onClose={() => setToast("")} />}
+      {deleteBook && (
+        <ConfirmDialog
+          message={`Are you sure you want to delete "${deleteBook.title}"? This action cannot be undone.`}
+          onConfirm={handleDelete}
+          onCancel={() => setDeleteBook(null)}
+        />
+      )}
+
       <div className="flex items-center justify-between">
         <div>
           <h1 className="text-2xl font-bold text-slate-900">📝 Manage Books</h1>
@@ -36,47 +149,64 @@ export default function ManageBooksPage() {
               <button onClick={() => setShowAdd(false)} className="text-slate-400 hover:text-slate-700 text-xl">✕</button>
             </div>
             <div className="grid gap-3 sm:grid-cols-2">
-              {[
-                { label: "Title", placeholder: "Book title" },
-                { label: "Author", placeholder: "Author name" },
-                { label: "ISBN", placeholder: "978-..." },
-                { label: "Genre", placeholder: "Genre" },
-                { label: "Shelf Location", placeholder: "e.g., B3" },
-                { label: "Total Copies", placeholder: "Number of copies", type: "number" },
-                { label: "Published Year", placeholder: "2024", type: "number" },
-                { label: "Pages", placeholder: "Number of pages", type: "number" },
-              ].map(f => (
-                <div key={f.label} className="space-y-1">
+              {([
+                { label: "Title *", key: "title", placeholder: "Book title" },
+                { label: "Author", key: "author", placeholder: "Author name" },
+                { label: "Genre", key: "genre", placeholder: "Genre" },
+                { label: "Shelf Location", key: "shelfLocation", placeholder: "e.g., B3" },
+                { label: "Total Copies", key: "totalCopies", placeholder: "1", type: "number" },
+              ] as const).map((f) => (
+                <div key={f.key} className="space-y-1">
                   <label className="block text-xs font-medium text-slate-600">{f.label}</label>
                   <input
-                    type={f.type ?? "text"}
+                    type={("type" in f ? f.type : "text") ?? "text"}
                     placeholder={f.placeholder}
-                    className="w-full rounded-lg border border-slate-300 bg-slate-50 px-3 py-2 text-sm focus:border-blue-400 focus:bg-white focus:outline-none"
+                    value={addForm[f.key]}
+                    onChange={(e) => setAddForm((p) => ({ ...p, [f.key]: e.target.value }))}
+                    className={fieldClass}
                   />
                 </div>
               ))}
-              <div className="col-span-2 space-y-1">
-                <label className="block text-xs font-medium text-slate-600">Description</label>
-                <textarea
-                  rows={3}
-                  placeholder="Book description…"
-                  className="w-full rounded-lg border border-slate-300 bg-slate-50 px-3 py-2 text-sm focus:border-blue-400 focus:bg-white focus:outline-none resize-none"
-                />
-              </div>
             </div>
             <div className="mt-4 flex gap-3">
-              <button
-                onClick={() => setShowAdd(false)}
-                className="flex-1 rounded-xl border border-slate-300 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50"
-              >
-                Cancel
-              </button>
-              <button
-                onClick={() => setShowAdd(false)}
-                className="flex-1 rounded-xl bg-blue-600 py-2 text-sm font-semibold text-white hover:bg-blue-700"
-              >
-                Add Book
-              </button>
+              <button onClick={() => setShowAdd(false)} className="flex-1 rounded-xl border border-slate-300 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50">Cancel</button>
+              <button onClick={handleAdd} className="flex-1 rounded-xl bg-blue-600 py-2 text-sm font-semibold text-white hover:bg-blue-700">Add Book</button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Edit Book Modal */}
+      {editBook && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-sm p-4">
+          <div className="w-full max-w-lg animate-scaleIn rounded-2xl border border-slate-200 bg-white p-6 shadow-2xl">
+            <div className="mb-4 flex items-center justify-between">
+              <h2 className="text-lg font-bold text-slate-900">Edit Book</h2>
+              <button onClick={() => setEditBook(null)} className="text-slate-400 hover:text-slate-700 text-xl">✕</button>
+            </div>
+            <div className="grid gap-3 sm:grid-cols-2">
+              {([
+                { label: "Title *", key: "title", placeholder: "Book title" },
+                { label: "Author", key: "author", placeholder: "Author name" },
+                { label: "Genre", key: "genre", placeholder: "Genre" },
+                { label: "Shelf Location", key: "shelfLocation", placeholder: "e.g., B3" },
+                { label: "Total Copies", key: "totalCopies", placeholder: "1", type: "number" },
+              ] as const).map((f) => (
+                <div key={f.key} className="space-y-1">
+                  <label className="block text-xs font-medium text-slate-600">{f.label}</label>
+                  <input
+                    type={("type" in f ? f.type : "text") ?? "text"}
+                    placeholder={f.placeholder}
+                    value={editForm[f.key]}
+                    onChange={(e) => setEditForm((p) => ({ ...p, [f.key]: e.target.value }))}
+                    className={fieldClass}
+                  />
+                </div>
+              ))}
+            </div>
+            <div className="mt-4 flex gap-3">
+              <button onClick={() => setEditBook(null)} className="flex-1 rounded-xl border border-slate-300 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50">Cancel</button>
+              <button onClick={handleEdit} className="flex-1 rounded-xl bg-blue-600 py-2 text-sm font-semibold text-white hover:bg-blue-700">Save Changes</button>
             </div>
           </div>
         </div>
@@ -88,7 +218,7 @@ export default function ManageBooksPage() {
         <input
           type="search"
           value={search}
-          onChange={e => setSearch(e.target.value)}
+          onChange={(e) => setSearch(e.target.value)}
           placeholder="Search books by title, author, or genre…"
           className="w-full rounded-xl border border-slate-300 bg-white py-2.5 pl-9 pr-4 text-sm focus:border-blue-400 focus:outline-none focus:ring-2 focus:ring-blue-100"
         />
@@ -113,7 +243,7 @@ export default function ManageBooksPage() {
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-50">
-              {filtered.map(book => (
+              {filtered.map((book) => (
                 <tr key={book.id} className="table-row-hover">
                   <td className="px-5 py-3">
                     <div className="flex items-center gap-3">
@@ -140,8 +270,8 @@ export default function ManageBooksPage() {
                   <td className="px-5 py-3 text-amber-400">{"★".repeat(book.rating)}</td>
                   <td className="px-5 py-3">
                     <div className="flex gap-1">
-                      <button className="rounded px-2 py-1 text-xs font-medium text-blue-600 hover:bg-blue-50">Edit</button>
-                      <button className="rounded px-2 py-1 text-xs font-medium text-red-600 hover:bg-red-50">Delete</button>
+                      <button onClick={() => openEdit(book)} className="rounded px-2 py-1 text-xs font-medium text-blue-600 hover:bg-blue-50">Edit</button>
+                      <button onClick={() => setDeleteBook(book)} className="rounded px-2 py-1 text-xs font-medium text-red-600 hover:bg-red-50">Delete</button>
                     </div>
                   </td>
                 </tr>

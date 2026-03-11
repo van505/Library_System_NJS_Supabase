@@ -1,6 +1,7 @@
 "use client";
 import { useState, useMemo } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { BOOKS, GENRES } from "@/lib/mock-data";
 
 interface CatalogViewProps {
@@ -8,6 +9,7 @@ interface CatalogViewProps {
 }
 
 export default function CatalogView({ isPublic = false }: CatalogViewProps) {
+  const router = useRouter();
   const [search, setSearch] = useState("");
   const [genre, setGenre] = useState("All");
   const [availability, setAvailability] = useState("all");
@@ -185,13 +187,12 @@ export default function CatalogView({ isPublic = false }: CatalogViewProps) {
                 </div>
                 {/* Auth-gated action */}
                 {isPublic ? (
-                  <Link
-                    href="/auth/login"
-                    onClick={(e) => e.stopPropagation()}
+                  <button
+                    onClick={(e) => { e.preventDefault(); e.stopPropagation(); router.push("/auth/login"); }}
                     className="mt-3 flex w-full items-center justify-center gap-1.5 rounded-lg border border-blue-200 bg-blue-50 py-1.5 text-xs font-semibold text-blue-600 hover:bg-blue-100 transition-colors"
                   >
                     🔑 Login to Borrow
-                  </Link>
+                  </button>
                 ) : (
                   <button
                     disabled={book.availableCopies === 0}

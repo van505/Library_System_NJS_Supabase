@@ -30,24 +30,64 @@ export default function DashboardLayout({
   const pathname = usePathname();
   const [mockRole, setMockRole] = useState<Role>("student");
   const [rolePickerOpen, setRolePickerOpen] = useState(false);
+  const [authChecked, setAuthChecked] = useState(false);
+  const [sessionName, setSessionName] = useState("");
 
-  // Persist role in localStorage
+  // Auth guard + persist role in localStorage
   useEffect(() => {
+    const session = localStorage.getItem("mockSession");
+    if (!session) {
+      router.replace("/auth/login");
+      return;
+    }
+    try {
+      const parsed = JSON.parse(session);
+      if (parsed?.name) setSessionName(parsed.name);
+      if (parsed?.role && ["student", "staff", "admin"].includes(parsed.role)) {
+        setMockRole(parsed.role as Role);
+        localStorage.setItem("mockRole", parsed.role);
+      }
+    } catch {
+      router.replace("/auth/login");
+      return;
+    }
+    // Also respect any existing mockRole override
     const saved = localStorage.getItem("mockRole") as Role;
     if (saved && ["student", "staff", "admin"].includes(saved)) {
       setMockRole(saved);
     }
-  }, []);
+    setAuthChecked(true);
+  }, [router]);
 
   function switchRole(role: Role) {
     if (!role) return;
     setMockRole(role);
     localStorage.setItem("mockRole", role);
+    // Update session role too
+    const session = localStorage.getItem("mockSession");
+    if (session) {
+      try {
+        const parsed = JSON.parse(session);
+        localStorage.setItem("mockSession", JSON.stringify({ ...parsed, role }));
+      } catch { /* ignore */ }
+    }
     setRolePickerOpen(false);
     router.push(ROLE_HOME[role]);
   }
 
   const meta = mockRole ? ROLE_META[mockRole] : ROLE_META.student;
+
+  // Don't render the dashboard until auth is confirmed
+  if (!authChecked) {
+    return (
+      <div className="flex min-h-screen items-center justify-center bg-slate-50">
+        <div className="flex flex-col items-center gap-3 text-slate-400">
+          <span className="h-8 w-8 animate-spin rounded-full border-4 border-slate-200 border-t-blue-500" />
+          <p className="text-sm">Loading…</p>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="flex min-h-screen bg-slate-50">
@@ -135,19 +175,33 @@ export default function DashboardLayout({
               </span>
             </button>
 
-            {/* User avatar */}
-            <Link
-              href="/profile"
-              id="user-profile-link"
-              className="flex items-center gap-2.5 rounded-full border border-slate-200 bg-slate-50 pl-2 pr-3 py-1 hover:bg-slate-100 transition-colors"
-            >
-              <div className="flex h-6 w-6 items-center justify-center rounded-full bg-gradient-to-br from-blue-500 to-violet-500 text-xs font-bold text-white">
-                {meta.initials}
-              </div>
-              <span className="hidden sm:block text-xs font-medium text-slate-700">
-                {meta.name}
-              </span>
-            </Link>
+            {/* User avatar + Logout */}
+            <div className="flex items-center gap-1.5">
+              <Link
+                href="/profile"
+                id="user-profile-link"
+                className="flex items-center gap-2.5 rounded-full border border-slate-200 bg-slate-50 pl-2 pr-3 py-1 hover:bg-slate-100 transition-colors"
+              >
+                <div className="flex h-6 w-6 items-center justify-center rounded-full bg-gradient-to-br from-blue-500 to-violet-500 text-xs font-bold text-white">
+                  {meta.initials}
+                </div>
+                <span className="hidden sm:block text-xs font-medium text-slate-700">
+                  {sessionName || meta.name}
+                </span>
+              </Link>
+              <button
+                id="logout-btn"
+                onClick={() => {
+                  localStorage.removeItem("mockSession");
+                  localStorage.removeItem("mockRole");
+                  router.push("/auth/login");
+                }}
+                title="Sign out"
+                className="flex h-8 w-8 items-center justify-center rounded-full text-slate-400 hover:bg-red-50 hover:text-red-500 transition-colors text-sm"
+              >
+                🚪
+              </button>
+            </div>
           </div>
         </header>
 
