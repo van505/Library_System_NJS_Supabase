@@ -1,5 +1,11 @@
 import Link from "next/link";
 import { BOOKS } from "@/lib/mock-data";
+import type { Metadata } from "next";
+
+export const metadata: Metadata = {
+  title: "LibraryMS – School Library Management System",
+  description: "Browse our catalog, ask the AI assistant, and manage your library account. Your gateway to knowledge.",
+};
 
 const stats = [
   { label: "Total Books", value: "1,842", icon: "📚", color: "#3b82f6", bg: "#eff6ff" },
@@ -8,52 +14,15 @@ const stats = [
   { label: "Available Now", value: "1,686", icon: "✅", color: "#f59e0b", bg: "#fffbeb" },
 ];
 
-const features = [
-  {
-    icon: "🤖",
-    title: "AI Book Locator",
-    description: "Ask natural language questions to find any book, check its availability, and pinpoint exactly which shelf it's on.",
-    href: "/ai-assistant",
-    gradient: "from-blue-500 to-violet-600",
-  },
-  {
-    icon: "📚",
-    title: "Smart Catalog",
-    description: "Browse thousands of books with advanced filters, real-time availability updates, and detailed book information.",
-    href: "/catalog",
-    gradient: "from-emerald-500 to-teal-600",
-  },
-  {
-    icon: "🔖",
-    title: "Reservations",
-    description: "Reserve books that are currently borrowed. Get notified when they become available for pickup.",
-    href: "/reservations",
-    gradient: "from-orange-500 to-red-500",
-  },
-  {
-    icon: "📊",
-    title: "My Dashboard",
-    description: "Track your borrowed books, due dates, reading history, fines, and personal stats all in one place.",
-    href: "/dashboard",
-    gradient: "from-pink-500 to-rose-600",
-  },
-];
-
-const steps = [
-  { step: "01", title: "Browse or Search", desc: "Find books using the catalog or ask the AI assistant for help.", icon: "🔍" },
-  { step: "02", title: "Reserve or Borrow", desc: "Reserve books online or borrow them at the library counter.", icon: "📖" },
-  { step: "03", title: "Return on Time", desc: "Return before the due date to avoid fines. Renew if you need more time.", icon: "🕐" },
-];
-
 export default function Home() {
   const featuredBooks = BOOKS.filter((b) => b.rating === 5).slice(0, 4);
 
   return (
-    <div className="space-y-10">
-      {/* Hero */}
-      <section className="hero-gradient relative overflow-hidden rounded-2xl p-8 md:p-12">
-        <div className="relative z-10 max-w-2xl">
-          <div className="mb-4 inline-flex items-center gap-2 rounded-full border border-blue-500/30 bg-blue-500/10 px-3 py-1 text-sm text-blue-300">
+    <div className="space-y-12">
+      {/* ── Hero ─────────────────────────────────────────────────── */}
+      <section className="hero-gradient relative overflow-hidden rounded-2xl px-8 py-14 md:px-14">
+        <div className="relative z-10 max-w-xl">
+          <div className="mb-5 inline-flex items-center gap-2 rounded-full border border-blue-500/30 bg-blue-500/10 px-3 py-1 text-xs text-blue-300">
             <span className="badge-pulse h-2 w-2 rounded-full bg-blue-400"></span>
             School Library Management System
           </div>
@@ -61,19 +30,21 @@ export default function Home() {
             Your Gateway to{" "}
             <span className="gradient-text">Knowledge</span>
           </h1>
-          <p className="mb-8 text-lg leading-relaxed text-slate-300">
-            Discover, borrow, and manage books with ease. Powered by an AI assistant
-            that can find any book on any shelf in seconds.
+          <p className="mb-8 text-base leading-relaxed text-slate-300">
+            Discover, borrow, and manage books with ease. Our AI assistant can
+            find any book on any shelf in seconds.
           </p>
           <div className="flex flex-wrap gap-3">
             <Link
               href="/catalog"
+              id="hero-browse-catalog"
               className="inline-flex items-center gap-2 rounded-xl bg-blue-600 px-6 py-3 text-sm font-semibold text-white shadow-lg hover:bg-blue-500 transition-all hover:shadow-blue-500/25 hover:shadow-xl"
             >
               📚 Browse Catalog
             </Link>
             <Link
               href="/ai-assistant"
+              id="hero-ai-assistant"
               className="inline-flex items-center gap-2 rounded-xl border border-white/20 bg-white/10 px-6 py-3 text-sm font-semibold text-white backdrop-blur-sm hover:bg-white/20 transition-all"
             >
               🤖 Ask AI Assistant
@@ -81,7 +52,7 @@ export default function Home() {
           </div>
         </div>
 
-        {/* Decorative circles */}
+        {/* Decorative */}
         <div className="absolute -right-16 -top-16 h-64 w-64 rounded-full bg-blue-600/10 blur-3xl" />
         <div className="absolute -bottom-16 right-32 h-48 w-48 rounded-full bg-violet-600/10 blur-2xl" />
         <div className="absolute right-8 top-8 hidden md:block">
@@ -98,12 +69,12 @@ export default function Home() {
         </div>
       </section>
 
-      {/* Stats */}
+      {/* ── Stats ────────────────────────────────────────────────── */}
       <section className="grid grid-cols-2 gap-4 md:grid-cols-4">
         {stats.map((s, i) => (
           <div
             key={s.label}
-            className={`stat-card animate-fadeIn stagger-${i + 1} rounded-xl border border-slate-200 bg-white p-5`}
+            className={`stat-card animate-fadeIn stagger-${i + 1} rounded-xl border border-slate-200 bg-white p-5 shadow-sm`}
           >
             <div
               className="mb-3 inline-flex h-10 w-10 items-center justify-center rounded-xl text-xl"
@@ -117,33 +88,50 @@ export default function Home() {
         ))}
       </section>
 
-      {/* Features */}
-      <section>
-        <h2 className="mb-6 text-xl font-bold text-slate-900">What you can do</h2>
-        <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
-          {features.map((f, i) => (
-            <Link
-              key={f.title}
-              href={f.href}
-              className={`book-card-hover animate-fadeIn stagger-${i + 1} group block rounded-xl border border-slate-200 bg-white p-5 hover:border-transparent`}
-            >
-              <div
-                className={`mb-4 inline-flex h-12 w-12 items-center justify-center rounded-xl bg-gradient-to-br ${f.gradient} text-2xl shadow-lg`}
-              >
-                {f.icon}
-              </div>
-              <h3 className="mb-2 font-semibold text-slate-900 group-hover:text-blue-600 transition-colors">
-                {f.title}
-              </h3>
-              <p className="text-sm leading-relaxed text-slate-500">{f.description}</p>
-            </Link>
-          ))}
-        </div>
+      {/* ── Two-column CTAs ──────────────────────────────────────── */}
+      <section className="grid gap-4 md:grid-cols-2">
+        <Link
+          href="/catalog"
+          id="cta-catalog"
+          className="group flex items-center gap-4 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm hover:border-blue-300 hover:shadow-md transition-all book-card-hover"
+        >
+          <div className="flex h-14 w-14 flex-shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-blue-500 to-blue-600 text-3xl shadow">
+            📚
+          </div>
+          <div>
+            <h2 className="text-base font-bold text-slate-900 group-hover:text-blue-600 transition-colors">
+              Browse the Catalog
+            </h2>
+            <p className="mt-1 text-sm leading-relaxed text-slate-500">
+              Search thousands of books with filters, real-time availability, and shelf locations.
+            </p>
+          </div>
+          <span className="ml-auto text-slate-300 group-hover:text-blue-400 text-xl">›</span>
+        </Link>
+
+        <Link
+          href="/ai-assistant"
+          id="cta-ai-assistant"
+          className="group flex items-center gap-4 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm hover:border-violet-300 hover:shadow-md transition-all book-card-hover"
+        >
+          <div className="flex h-14 w-14 flex-shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-violet-500 to-blue-600 text-3xl shadow">
+            🤖
+          </div>
+          <div>
+            <h2 className="text-base font-bold text-slate-900 group-hover:text-violet-600 transition-colors">
+              Ask the AI Assistant
+            </h2>
+            <p className="mt-1 text-sm leading-relaxed text-slate-500">
+              Ask natural language questions to find any book and pinpoint its exact shelf.
+            </p>
+          </div>
+          <span className="ml-auto text-slate-300 group-hover:text-violet-400 text-xl">›</span>
+        </Link>
       </section>
 
-      {/* Featured Books */}
+      {/* ── Featured Books ───────────────────────────────────────── */}
       <section>
-        <div className="mb-6 flex items-center justify-between">
+        <div className="mb-5 flex items-center justify-between">
           <h2 className="text-xl font-bold text-slate-900">⭐ Highly Rated Books</h2>
           <Link href="/catalog" className="text-sm font-medium text-blue-600 hover:underline">
             View all →
@@ -154,7 +142,7 @@ export default function Home() {
             <Link
               href={`/book/${book.id}`}
               key={book.id}
-              className="book-card-hover group block overflow-hidden rounded-xl border border-slate-200 bg-white"
+              className="book-card-hover group block overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm"
             >
               <div
                 className="flex h-28 items-center justify-center text-4xl font-bold text-white/90 book-cover"
@@ -186,20 +174,31 @@ export default function Home() {
         </div>
       </section>
 
-      {/* How it works */}
-      <section className="rounded-2xl bg-gradient-to-br from-slate-900 to-slate-800 p-8">
-        <h2 className="mb-8 text-center text-xl font-bold text-white">How It Works</h2>
-        <div className="grid gap-6 md:grid-cols-3">
-          {steps.map((s) => (
-            <div key={s.step} className="text-center">
-              <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-blue-600/20 text-2xl border border-blue-500/20">
-                {s.icon}
-              </div>
-              <div className="mb-1 text-xs font-bold uppercase tracking-widest text-blue-400">{s.step}</div>
-              <h3 className="mb-2 font-semibold text-white">{s.title}</h3>
-              <p className="text-sm leading-relaxed text-slate-400">{s.desc}</p>
-            </div>
-          ))}
+      {/* ── Sign-in CTA ──────────────────────────────────────────── */}
+      <section className="rounded-2xl bg-gradient-to-br from-slate-900 to-slate-800 p-8 text-center">
+        <div className="mx-auto max-w-lg">
+          <p className="text-xs font-semibold uppercase tracking-widest text-blue-400 mb-3">For Students & Staff</p>
+          <h2 className="text-2xl font-bold text-white mb-3">Ready to Borrow?</h2>
+          <p className="text-sm leading-relaxed text-slate-400 mb-6">
+            Sign in with your school account to borrow books, make reservations,
+            track due dates, and view your reading history.
+          </p>
+          <div className="flex flex-wrap items-center justify-center gap-3">
+            <Link
+              href="/auth/login"
+              id="landing-sign-in"
+              className="rounded-xl bg-blue-600 px-6 py-3 text-sm font-semibold text-white hover:bg-blue-500 transition-all shadow-lg shadow-blue-900/30"
+            >
+              🔑 Sign In
+            </Link>
+            <Link
+              href="/auth/register"
+              id="landing-register"
+              className="rounded-xl border border-white/20 bg-white/10 px-6 py-3 text-sm font-semibold text-white hover:bg-white/20 transition-all"
+            >
+              ✏️ Register
+            </Link>
+          </div>
         </div>
       </section>
     </div>

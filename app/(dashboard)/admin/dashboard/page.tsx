@@ -78,7 +78,7 @@ export default function AdminDashboardPage() {
           <Link
             key={s.label}
             href={s.href}
-            className={`stat-card animate-fadeIn stagger-${Math.min(i + 1, 5)} flex items-center gap-4 rounded-xl border border-slate-200 bg-white p-5 hover:border-blue-200 transition-colors`}
+            className={`stat-card animate-fadeIn stagger-${Math.min(i + 1, 5)} flex items-center gap-4 rounded-xl border border-slate-200 bg-white p-5 hover:border-blue-200 transition-colors shadow-sm`}
           >
             <div className="flex h-12 w-12 flex-shrink-0 items-center justify-center rounded-xl text-2xl" style={{ background: s.bg }}>
               {s.icon}
@@ -92,9 +92,9 @@ export default function AdminDashboardPage() {
       </div>
 
       {/* System Analytics + User Overview */}
-      <div className="grid gap-6 lg:grid-cols-[1fr_300px]">
+      <div className="grid gap-5 lg:grid-cols-[1fr_300px]">
         {/* Usage Chart */}
-        <div className="rounded-xl border border-slate-200 bg-white p-5">
+        <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
           <div className="mb-6 flex items-center justify-between">
             <h2 className="font-semibold text-slate-900">📈 Library Usage (Last 7 Months)</h2>
             <span className="text-xs text-slate-500">Books borrowed per month</span>
@@ -126,7 +126,7 @@ export default function AdminDashboardPage() {
         </div>
 
         {/* User Management Overview */}
-        <div className="rounded-xl border border-slate-200 bg-white p-5">
+        <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
           <h2 className="mb-4 font-semibold text-slate-900">👥 User Overview</h2>
           <div className="space-y-4">
             <div className="rounded-xl bg-blue-50 border border-blue-100 p-4">
@@ -168,9 +168,9 @@ export default function AdminDashboardPage() {
       </div>
 
       {/* Bottom Grid: Activity + System Health */}
-      <div className="grid gap-6 lg:grid-cols-2">
+      <div className="grid gap-5 lg:grid-cols-2">
         {/* Recent Activity */}
-        <div className="rounded-xl border border-slate-200 bg-white p-5">
+        <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
           <h2 className="mb-4 font-semibold text-slate-900">🕐 Recent Activity</h2>
           <div className="space-y-3">
             {recentActivity.map((a, i) => (

@@ -3,7 +3,11 @@ import { useState, useMemo } from "react";
 import Link from "next/link";
 import { BOOKS, GENRES } from "@/lib/mock-data";
 
-export default function CatalogPage() {
+interface CatalogViewProps {
+  isPublic?: boolean;
+}
+
+export default function CatalogView({ isPublic = false }: CatalogViewProps) {
   const [search, setSearch] = useState("");
   const [genre, setGenre] = useState("All");
   const [availability, setAvailability] = useState("all");
@@ -44,11 +48,16 @@ export default function CatalogPage() {
         <h1 className="text-2xl font-bold text-slate-900">📚 Book Catalog</h1>
         <p className="mt-1 text-sm text-slate-500">
           Browse and search {BOOKS.length} books across all genres and sections.
+          {isPublic && (
+            <span className="ml-2 inline-flex items-center gap-1 rounded-full bg-blue-50 border border-blue-200 px-2.5 py-0.5 text-xs font-medium text-blue-600">
+              🔑 Sign in to borrow or reserve books
+            </span>
+          )}
         </p>
       </div>
 
       {/* Search & Filters */}
-      <div className="rounded-xl border border-slate-200 bg-white p-4">
+      <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
         <div className="flex flex-col gap-3 md:flex-row md:items-center">
           <div className="relative flex-1">
             <span className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-sm">🔍</span>
@@ -57,14 +66,14 @@ export default function CatalogPage() {
               value={search}
               onChange={(e) => { setSearch(e.target.value); setPage(1); }}
               placeholder="Search by title, author, genre, or keyword…"
-              className="w-full rounded-lg border border-slate-300 bg-slate-50 py-2 pl-9 pr-4 text-sm focus:border-blue-500 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-100"
+              className="w-full rounded-lg border border-slate-200 bg-slate-50 py-2.5 pl-9 pr-4 text-sm focus:border-blue-500 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-100 transition-all"
             />
           </div>
           <div className="flex flex-wrap gap-2">
             <select
               value={genre}
               onChange={(e) => { setGenre(e.target.value); setPage(1); }}
-              className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm focus:border-blue-500 focus:outline-none"
+              className="rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm focus:border-blue-500 focus:outline-none"
             >
               <option value="All">All Genres</option>
               {GENRES.map((g) => <option key={g}>{g}</option>)}
@@ -72,7 +81,7 @@ export default function CatalogPage() {
             <select
               value={availability}
               onChange={(e) => { setAvailability(e.target.value); setPage(1); }}
-              className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm focus:border-blue-500 focus:outline-none"
+              className="rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm focus:border-blue-500 focus:outline-none"
             >
               <option value="all">All Books</option>
               <option value="available">Available Only</option>
@@ -81,7 +90,7 @@ export default function CatalogPage() {
             <select
               value={sort}
               onChange={(e) => setSort(e.target.value)}
-              className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm focus:border-blue-500 focus:outline-none"
+              className="rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm focus:border-blue-500 focus:outline-none"
             >
               <option value="title">Sort: Title A–Z</option>
               <option value="author">Sort: Author</option>
@@ -89,26 +98,21 @@ export default function CatalogPage() {
               <option value="newest">Sort: Newest</option>
             </select>
             {/* View Toggle */}
-            <div className="flex rounded-lg border border-slate-300 overflow-hidden">
+            <div className="flex rounded-lg border border-slate-200 overflow-hidden">
               <button
                 onClick={() => setViewMode("grid")}
-                className={`px-3 py-2 text-sm ${viewMode === "grid" ? "bg-blue-600 text-white" : "bg-white text-slate-600 hover:bg-slate-50"}`}
-              >
-                ⊞
-              </button>
+                className={`px-3 py-2 text-sm transition-colors ${viewMode === "grid" ? "bg-blue-600 text-white" : "bg-white text-slate-600 hover:bg-slate-50"}`}
+              >⊞</button>
               <button
                 onClick={() => setViewMode("list")}
-                className={`px-3 py-2 text-sm border-l border-slate-300 ${viewMode === "list" ? "bg-blue-600 text-white" : "bg-white text-slate-600 hover:bg-slate-50"}`}
-              >
-                ☰
-              </button>
+                className={`px-3 py-2 text-sm border-l border-slate-200 transition-colors ${viewMode === "list" ? "bg-blue-600 text-white" : "bg-white text-slate-600 hover:bg-slate-50"}`}
+              >☰</button>
             </div>
           </div>
         </div>
-        {/* Results count */}
         <p className="mt-3 text-xs text-slate-500">
           Showing <strong>{paginated.length}</strong> of <strong>{filtered.length}</strong> results
-          {search && <> for "<strong>{search}</strong>"</>}
+          {search && <> for &ldquo;<strong>{search}</strong>&rdquo;</>}
         </p>
       </div>
 
@@ -137,7 +141,7 @@ export default function CatalogPage() {
           <p className="text-sm text-slate-400">Try adjusting your search or filters</p>
           <button
             onClick={() => { setSearch(""); setGenre("All"); setAvailability("all"); }}
-            className="mt-4 rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700"
+            className="mt-4 rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700 transition-colors"
           >
             Clear Filters
           </button>
@@ -179,12 +183,29 @@ export default function CatalogPage() {
                   <span>📍 Shelf {book.shelfLocation}</span>
                   <span>{book.published}</span>
                 </div>
+                {/* Auth-gated action */}
+                {isPublic ? (
+                  <Link
+                    href="/auth/login"
+                    onClick={(e) => e.stopPropagation()}
+                    className="mt-3 flex w-full items-center justify-center gap-1.5 rounded-lg border border-blue-200 bg-blue-50 py-1.5 text-xs font-semibold text-blue-600 hover:bg-blue-100 transition-colors"
+                  >
+                    🔑 Login to Borrow
+                  </Link>
+                ) : (
+                  <button
+                    disabled={book.availableCopies === 0}
+                    className="mt-3 w-full rounded-lg bg-blue-600 py-1.5 text-xs font-semibold text-white hover:bg-blue-700 transition-colors disabled:opacity-40"
+                  >
+                    {book.availableCopies > 0 ? "📖 Borrow" : "🔖 Reserve"}
+                  </button>
+                )}
               </div>
             </Link>
           ))}
         </div>
       ) : (
-        <div className="rounded-xl border border-slate-200 bg-white overflow-hidden">
+        <div className="rounded-xl border border-slate-200 bg-white overflow-hidden shadow-sm">
           <table className="w-full text-sm">
             <thead className="bg-slate-50 border-b border-slate-200">
               <tr>
@@ -193,6 +214,7 @@ export default function CatalogPage() {
                 <th className="px-4 py-3 text-left text-xs font-semibold text-slate-600">Genre</th>
                 <th className="px-4 py-3 text-left text-xs font-semibold text-slate-600">Shelf</th>
                 <th className="px-4 py-3 text-left text-xs font-semibold text-slate-600">Status</th>
+                <th className="px-4 py-3 text-left text-xs font-semibold text-slate-600">Action</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100">
@@ -223,6 +245,17 @@ export default function CatalogPage() {
                       {book.availableCopies > 0 ? `${book.availableCopies} available` : "All Borrowed"}
                     </span>
                   </td>
+                  <td className="px-4 py-3">
+                    {isPublic ? (
+                      <Link href="/auth/login" className="rounded-lg border border-blue-200 bg-blue-50 px-3 py-1 text-xs font-semibold text-blue-600 hover:bg-blue-100 transition-colors whitespace-nowrap">
+                        🔑 Login
+                      </Link>
+                    ) : (
+                      <button disabled={book.availableCopies === 0} className="rounded-lg bg-blue-600 px-3 py-1 text-xs font-semibold text-white hover:bg-blue-700 transition-colors disabled:opacity-40">
+                        {book.availableCopies > 0 ? "Borrow" : "Reserve"}
+                      </button>
+                    )}
+                  </td>
                 </tr>
               ))}
             </tbody>
@@ -236,7 +269,7 @@ export default function CatalogPage() {
           <button
             onClick={() => setPage((p) => Math.max(1, p - 1))}
             disabled={page === 1}
-            className="rounded-lg border border-slate-300 px-3 py-1.5 text-sm text-slate-600 hover:bg-slate-100 disabled:opacity-40"
+            className="rounded-lg border border-slate-200 px-3 py-1.5 text-sm text-slate-600 hover:bg-slate-100 disabled:opacity-40 transition-colors"
           >
             ← Prev
           </button>
@@ -244,10 +277,10 @@ export default function CatalogPage() {
             <button
               key={p}
               onClick={() => setPage(p)}
-              className={`rounded-lg px-3 py-1.5 text-sm font-medium ${
+              className={`rounded-lg px-3 py-1.5 text-sm font-medium transition-colors ${
                 page === p
                   ? "bg-blue-600 text-white"
-                  : "border border-slate-300 text-slate-600 hover:bg-slate-100"
+                  : "border border-slate-200 text-slate-600 hover:bg-slate-100"
               }`}
             >
               {p}
@@ -256,7 +289,7 @@ export default function CatalogPage() {
           <button
             onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
             disabled={page === totalPages}
-            className="rounded-lg border border-slate-300 px-3 py-1.5 text-sm text-slate-600 hover:bg-slate-100 disabled:opacity-40"
+            className="rounded-lg border border-slate-200 px-3 py-1.5 text-sm text-slate-600 hover:bg-slate-100 disabled:opacity-40 transition-colors"
           >
             Next →
           </button>

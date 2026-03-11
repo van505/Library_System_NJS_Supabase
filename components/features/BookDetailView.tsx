@@ -2,27 +2,31 @@ import { notFound } from "next/navigation";
 import Link from "next/link";
 import { BOOKS } from "@/lib/mock-data";
 
-export default function BookDetailPage({
-  params,
-}: {
-  params: { id: string };
-}) {
-  const book = BOOKS.find((b) => b.id === Number(params.id));
+interface BookDetailViewProps {
+  bookId: string;
+  isPublic?: boolean;
+}
+
+export default function BookDetailView({ bookId, isPublic = false }: BookDetailViewProps) {
+  const book = BOOKS.find((b) => b.id === Number(bookId));
   if (!book) return notFound();
 
   const related = BOOKS.filter((b) => b.genre === book.genre && b.id !== book.id).slice(0, 4);
+  const catalogHref = "/catalog";
 
   return (
     <div className="space-y-6">
       {/* Breadcrumb */}
       <nav className="flex items-center gap-2 text-sm text-slate-500">
-        <Link href="/catalog" className="hover:text-blue-600 transition-colors">Catalog</Link>
+        <Link href={catalogHref} className="hover:text-blue-600 transition-colors">
+          Catalog
+        </Link>
         <span>›</span>
         <span className="text-slate-900 font-medium">{book.title}</span>
       </nav>
 
       {/* Main book info */}
-      <div className="rounded-2xl border border-slate-200 bg-white overflow-hidden">
+      <div className="rounded-2xl border border-slate-200 bg-white overflow-hidden shadow-sm">
         <div className="grid md:grid-cols-[260px_1fr]">
           {/* Cover panel */}
           <div
@@ -54,7 +58,9 @@ export default function BookDetailPage({
                     : "bg-red-100 text-red-700"
                 }`}
               >
-                {book.availableCopies > 0 ? `✓ ${book.availableCopies} of ${book.totalCopies} Available` : "⚠ All Copies Borrowed"}
+                {book.availableCopies > 0
+                  ? `✓ ${book.availableCopies} of ${book.totalCopies} Available`
+                  : "⚠ All Copies Borrowed"}
               </span>
             </div>
 
@@ -71,7 +77,7 @@ export default function BookDetailPage({
             <p className="mt-4 leading-relaxed text-sm text-slate-700">{book.description}</p>
 
             {/* Metadata table */}
-            <dl className="mt-5 grid grid-cols-2 gap-x-6 gap-y-3 text-sm sm:grid-cols-3">
+            <dl className="mt-5 grid grid-cols-2 gap-x-5 gap-y-3 text-sm sm:grid-cols-3">
               {[
                 { label: "ISBN", value: book.isbn },
                 { label: "Published", value: book.published.toString() },
@@ -98,23 +104,66 @@ export default function BookDetailPage({
 
             {/* Actions */}
             <div className="mt-6 flex flex-wrap gap-3">
-              <button className="rounded-xl bg-blue-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-blue-700 transition-colors shadow-sm disabled:opacity-50"
-                disabled={book.availableCopies === 0}>
-                📖 Borrow Book
-              </button>
-              <button className="rounded-xl border border-slate-300 bg-white px-5 py-2.5 text-sm font-semibold text-slate-700 hover:bg-slate-50 transition-colors">
-                🔖 Reserve
-              </button>
-              <button className="rounded-xl border border-slate-300 bg-white px-5 py-2.5 text-sm font-semibold text-slate-700 hover:bg-slate-50 transition-colors">
-                ❤️ Add to Favorites
-              </button>
+              {isPublic ? (
+                <>
+                  <Link
+                    href="/auth/login"
+                    className="rounded-xl bg-blue-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-blue-700 transition-colors shadow-sm"
+                  >
+                    🔑 Login to Borrow
+                  </Link>
+                  <Link
+                    href="/auth/login"
+                    className="rounded-xl border border-slate-300 bg-white px-5 py-2.5 text-sm font-semibold text-slate-700 hover:bg-slate-50 transition-colors"
+                  >
+                    🔖 Login to Reserve
+                  </Link>
+                  <Link
+                    href="/auth/register"
+                    className="rounded-xl border border-slate-300 bg-white px-5 py-2.5 text-sm font-semibold text-slate-500 hover:bg-slate-50 transition-colors"
+                  >
+                    ✏️ Register
+                  </Link>
+                </>
+              ) : (
+                <>
+                  <button
+                    className="rounded-xl bg-blue-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-blue-700 transition-colors shadow-sm disabled:opacity-50"
+                    disabled={book.availableCopies === 0}
+                  >
+                    📖 Borrow Book
+                  </button>
+                  <button className="rounded-xl border border-slate-300 bg-white px-5 py-2.5 text-sm font-semibold text-slate-700 hover:bg-slate-50 transition-colors">
+                    🔖 Reserve
+                  </button>
+                  <button className="rounded-xl border border-slate-300 bg-white px-5 py-2.5 text-sm font-semibold text-slate-700 hover:bg-slate-50 transition-colors">
+                    ❤️ Add to Favorites
+                  </button>
+                </>
+              )}
             </div>
           </div>
         </div>
       </div>
 
+      {/* Public sign-in nudge */}
+      {isPublic && (
+        <div className="rounded-xl border border-blue-200 bg-blue-50 p-4 flex items-center justify-between gap-4">
+          <div>
+            <p className="text-sm font-semibold text-blue-800">Want to borrow this book?</p>
+            <p className="text-xs text-blue-600 mt-0.5">Sign in with your school account to borrow, reserve, and track your reading.</p>
+          </div>
+          <Link
+            href="/auth/login"
+            className="flex-shrink-0 rounded-xl bg-blue-600 px-4 py-2 text-sm font-semibold text-white hover:bg-blue-700 transition-colors"
+          >
+            Sign In →
+          </Link>
+        </div>
+      )}
+
       {/* Shelf Location Visual */}
-      <div className="rounded-xl border border-slate-200 bg-white p-5">
+      <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
         <h2 className="mb-4 font-semibold text-slate-900">📍 Shelf Location</h2>
         <div className="flex items-center gap-4 rounded-xl bg-gradient-to-r from-blue-50 to-violet-50 border border-blue-100 p-4">
           <div className="flex h-14 w-14 items-center justify-center rounded-xl bg-blue-600 text-2xl font-bold text-white shadow">
@@ -124,7 +173,7 @@ export default function BookDetailPage({
             <p className="font-semibold text-slate-900">Shelf {book.shelfLocation} — {book.section}</p>
             <p className="text-sm text-slate-500">Walk to the <strong>{book.section}</strong> section of the library</p>
             <p className="mt-1 text-xs text-slate-400">
-              Look for the "{book.genre}" label on the shelf marker
+              Look for the &ldquo;{book.genre}&rdquo; label on the shelf marker
             </p>
           </div>
         </div>
@@ -158,7 +207,7 @@ export default function BookDetailPage({
               <Link
                 key={rb.id}
                 href={`/book/${rb.id}`}
-                className="book-card-hover group block overflow-hidden rounded-xl border border-slate-200 bg-white"
+                className="book-card-hover group block overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm"
               >
                 <div
                   className="flex h-24 items-center justify-center text-3xl font-bold text-white/80 book-cover"

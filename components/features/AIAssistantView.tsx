@@ -1,5 +1,6 @@
 "use client";
 import { useState, useRef, useEffect } from "react";
+import Link from "next/link";
 import { BOOKS, searchBooks, Book } from "@/lib/mock-data";
 
 type Message = {
@@ -9,6 +10,10 @@ type Message = {
   books?: Book[];
   timestamp: Date;
 };
+
+interface AIAssistantViewProps {
+  isPublic?: boolean;
+}
 
 const SUGGESTIONS = [
   "Where can I find programming books?",
@@ -26,27 +31,22 @@ function generateBotResponse(userMessage: string): { text: string; books: Book[]
   let results: Book[] = [];
   let text = "";
 
-  // Shelf-specific queries
   const shelfMatch = q.match(/shelf\s+([a-f]\d)/i);
   if (shelfMatch) {
     const shelf = shelfMatch[1].toUpperCase();
     results = BOOKS.filter((b) => b.shelfLocation === shelf);
-    if (results.length > 0) {
-      text = `📍 I found **${results.length} book(s)** on Shelf ${shelf}:`;
-    } else {
-      text = `I couldn't find any books on Shelf ${shelf}. Please double-check the shelf label.`;
-    }
+    text = results.length > 0
+      ? `📍 I found **${results.length} book(s)** on Shelf ${shelf}:`
+      : `I couldn't find any books on Shelf ${shelf}. Please double-check the shelf label.`;
     return { text, books: results };
   }
 
-  // Available only query
   if (q.includes("available") && (q.includes("which") || q.includes("what") || q.includes("show"))) {
     results = BOOKS.filter((b) => b.availableCopies > 0);
     text = `✅ **${results.length} books** are currently available for borrowing:`;
     return { text, books: results.slice(0, 6) };
   }
 
-  // Author query
   const authorMatch = q.match(/by\s+(.+)/);
   if (authorMatch || q.includes("author") || q.includes("written by")) {
     const authorQ = authorMatch ? authorMatch[1] : q.replace(/author|written by/g, "").trim();
@@ -56,14 +56,12 @@ function generateBotResponse(userMessage: string): { text: string; books: Book[]
     }
   }
 
-  // High rating query
   if (q.includes("best") || q.includes("top") || q.includes("highly rated") || q.includes("recommended")) {
     results = BOOKS.filter((b) => b.rating >= 5);
     text = `⭐ Here are our **top-rated books** (5 stars):`;
     return { text, books: results };
   }
 
-  // General search if not found yet
   if (results.length === 0) {
     results = searchBooks(userMessage);
   }
@@ -90,12 +88,11 @@ const WELCOME: Message = {
   timestamp: new Date(),
 };
 
-export default function AIAssistantPage() {
+export default function AIAssistantView({ isPublic = false }: AIAssistantViewProps) {
   const [messages, setMessages] = useState<Message[]>([WELCOME]);
   const [input, setInput] = useState("");
   const [isTyping, setIsTyping] = useState(false);
   const endRef = useRef<HTMLDivElement>(null);
-  const inputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
     endRef.current?.scrollIntoView({ behavior: "smooth" });
@@ -115,7 +112,6 @@ export default function AIAssistantPage() {
     setInput("");
     setIsTyping(true);
 
-    // Simulate AI thinking delay
     await new Promise((r) => setTimeout(r, 900 + Math.random() * 600));
 
     const { text: botText, books } = generateBotResponse(message);
@@ -131,7 +127,6 @@ export default function AIAssistantPage() {
   }
 
   function renderText(text: string) {
-    // Bold **text** support
     return text.split("\n").map((line, i) => {
       const parts = line.split(/\*\*(.+?)\*\*/g);
       return (
@@ -147,12 +142,10 @@ export default function AIAssistantPage() {
   return (
     <div className="flex h-[calc(100vh-8rem)] gap-5">
       {/* Chat Panel */}
-      <div className="flex flex-1 flex-col rounded-2xl border border-slate-200 bg-white overflow-hidden">
+      <div className="flex flex-1 flex-col rounded-2xl border border-slate-200 bg-white overflow-hidden shadow-sm">
         {/* Header */}
         <div className="flex items-center gap-3 border-b border-slate-100 bg-gradient-to-r from-blue-600 to-violet-600 px-5 py-4">
-          <div className="flex h-10 w-10 items-center justify-center rounded-full bg-white/20 text-2xl">
-            🤖
-          </div>
+          <div className="flex h-10 w-10 items-center justify-center rounded-full bg-white/20 text-2xl">🤖</div>
           <div>
             <h1 className="font-bold text-white">AI Book Finder</h1>
             <p className="text-xs text-blue-100">Find any book on any shelf instantly</p>
@@ -162,6 +155,21 @@ export default function AIAssistantPage() {
             <span className="text-xs text-blue-100">Online</span>
           </div>
         </div>
+
+        {/* Public auth notice banner */}
+        {isPublic && (
+          <div className="flex items-center justify-between gap-3 border-b border-amber-100 bg-amber-50 px-5 py-2.5">
+            <p className="text-xs text-amber-700">
+              🔑 You&apos;re browsing as a guest. Sign in to borrow or reserve books.
+            </p>
+            <Link
+              href="/auth/login"
+              className="flex-shrink-0 rounded-lg bg-amber-500 px-3 py-1 text-xs font-semibold text-white hover:bg-amber-600 transition-colors"
+            >
+              Sign In
+            </Link>
+          </div>
+        )}
 
         {/* Messages */}
         <div className="flex-1 overflow-y-auto p-4 space-y-4">
@@ -188,37 +196,54 @@ export default function AIAssistantPage() {
                 {msg.books && msg.books.length > 0 && (
                   <div className="mt-3 space-y-2">
                     {msg.books.map((book) => (
-                      <a
-                        key={book.id}
-                        href={`/book/${book.id}`}
-                        className="flex items-center gap-3 rounded-xl border border-slate-200 bg-white p-2.5 hover:border-blue-200 hover:bg-blue-50 transition-all group"
-                      >
-                        <div
-                          className="flex h-10 w-8 flex-shrink-0 items-center justify-center rounded text-xs font-bold text-white/90 book-cover"
-                          style={{ background: book.coverColor }}
+                      <div key={book.id} className="rounded-xl border border-slate-200 bg-white overflow-hidden">
+                        <a
+                          href={`/book/${book.id}`}
+                          className="flex items-center gap-3 p-2.5 hover:bg-slate-50 transition-colors group"
                         >
-                          {book.coverText}
-                        </div>
-                        <div className="min-w-0 flex-1">
-                          <p className="font-semibold text-slate-800 group-hover:text-blue-600 text-xs leading-tight line-clamp-1">
-                            {book.title}
-                          </p>
-                          <p className="text-xs text-slate-500">by {book.author}</p>
-                          <div className="flex items-center gap-2 mt-0.5">
-                            <span className="text-xs text-slate-400">📍 Shelf {book.shelfLocation}</span>
-                            <span
-                              className={`text-xs font-medium ${
-                                book.availableCopies > 0 ? "text-emerald-600" : "text-red-500"
-                              }`}
-                            >
-                              {book.availableCopies > 0
-                                ? `✓ ${book.availableCopies} available`
-                                : "✗ All borrowed"}
-                            </span>
+                          <div
+                            className="flex h-10 w-8 flex-shrink-0 items-center justify-center rounded text-xs font-bold text-white/90 book-cover"
+                            style={{ background: book.coverColor }}
+                          >
+                            {book.coverText}
                           </div>
-                        </div>
-                        <span className="text-slate-300 group-hover:text-blue-400 text-sm">›</span>
-                      </a>
+                          <div className="min-w-0 flex-1">
+                            <p className="font-semibold text-slate-800 group-hover:text-blue-600 text-xs leading-tight line-clamp-1">
+                              {book.title}
+                            </p>
+                            <p className="text-xs text-slate-500">by {book.author}</p>
+                            <div className="flex items-center gap-2 mt-0.5">
+                              <span className="text-xs text-slate-400">📍 Shelf {book.shelfLocation}</span>
+                              <span className={`text-xs font-medium ${book.availableCopies > 0 ? "text-emerald-600" : "text-red-500"}`}>
+                                {book.availableCopies > 0 ? `✓ ${book.availableCopies} available` : "✗ All borrowed"}
+                              </span>
+                            </div>
+                          </div>
+                          <span className="text-slate-300 group-hover:text-blue-400 text-sm">›</span>
+                        </a>
+                        {/* Action row */}
+                        {isPublic ? (
+                          <Link
+                            href="/auth/login"
+                            className="flex items-center justify-center gap-1.5 border-t border-slate-100 bg-blue-50 py-1.5 text-xs font-semibold text-blue-600 hover:bg-blue-100 transition-colors"
+                          >
+                            🔑 Login to Borrow or Reserve
+                          </Link>
+                        ) : (
+                          <div className="flex border-t border-slate-100">
+                            <button
+                              disabled={book.availableCopies === 0}
+                              className="flex-1 py-1.5 text-xs font-semibold text-blue-600 hover:bg-blue-50 transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
+                            >
+                              📖 Borrow
+                            </button>
+                            <div className="w-px bg-slate-100" />
+                            <button className="flex-1 py-1.5 text-xs font-semibold text-slate-600 hover:bg-slate-50 transition-colors">
+                              🔖 Reserve
+                            </button>
+                          </div>
+                        )}
+                      </div>
                     ))}
                   </div>
                 )}
@@ -233,9 +258,7 @@ export default function AIAssistantPage() {
           {/* Typing indicator */}
           {isTyping && (
             <div className="flex items-center gap-2 animate-fadeIn">
-              <div className="flex h-7 w-7 items-center justify-center rounded-full bg-gradient-to-br from-blue-500 to-violet-500 text-sm">
-                🤖
-              </div>
+              <div className="flex h-7 w-7 items-center justify-center rounded-full bg-gradient-to-br from-blue-500 to-violet-500 text-sm">🤖</div>
               <div className="rounded-2xl rounded-tl-sm bg-slate-100 px-4 py-3">
                 <div className="flex items-center gap-1">
                   <span className="typing-dot" />
@@ -270,18 +293,14 @@ export default function AIAssistantPage() {
         <div className="border-t border-slate-200 p-3">
           <form
             className="flex gap-2"
-            onSubmit={(e) => {
-              e.preventDefault();
-              handleSend();
-            }}
+            onSubmit={(e) => { e.preventDefault(); handleSend(); }}
           >
             <input
-              ref={inputRef}
               type="text"
               value={input}
               onChange={(e) => setInput(e.target.value)}
               placeholder="Ask me to find a book, check availability, or locate a shelf…"
-              className="flex-1 rounded-xl border border-slate-300 bg-slate-50 px-4 py-2.5 text-sm focus:border-blue-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-100"
+              className="flex-1 rounded-xl border border-slate-200 bg-slate-50 px-4 py-2.5 text-sm focus:border-blue-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-100 transition-all"
               disabled={isTyping}
             />
             <button
@@ -295,10 +314,10 @@ export default function AIAssistantPage() {
         </div>
       </div>
 
-      {/* Sidebar */}
+      {/* Right Sidebar */}
       <aside className="hidden w-72 flex-shrink-0 space-y-4 lg:block">
         {/* Capabilities */}
-        <div className="rounded-xl border border-slate-200 bg-white p-5">
+        <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
           <h2 className="mb-3 font-semibold text-slate-900">🤖 What I can do</h2>
           <ul className="space-y-2 text-sm text-slate-600">
             {[
@@ -318,7 +337,7 @@ export default function AIAssistantPage() {
         </div>
 
         {/* Quick Searches */}
-        <div className="rounded-xl border border-slate-200 bg-white p-5">
+        <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
           <h2 className="mb-3 font-semibold text-slate-900">⚡ Quick Searches</h2>
           <div className="space-y-1.5">
             {SUGGESTIONS.map((s) => (
@@ -327,30 +346,49 @@ export default function AIAssistantPage() {
                 onClick={() => handleSend(s)}
                 className="w-full rounded-lg bg-slate-50 px-3 py-2 text-left text-xs text-slate-700 hover:bg-blue-50 hover:text-blue-700 transition-colors border border-slate-100"
               >
-                "{s}"
+                {s}
               </button>
             ))}
           </div>
         </div>
 
-        {/* Stats */}
-        <div className="rounded-xl border border-slate-200 bg-gradient-to-br from-blue-600 to-violet-600 p-5 text-white">
-          <h2 className="mb-3 font-semibold">📊 Library Stats</h2>
-          <div className="space-y-2 text-sm">
-            <div className="flex justify-between">
-              <span className="text-blue-100">Total Books</span>
-              <span className="font-bold">{BOOKS.length}</span>
-            </div>
-            <div className="flex justify-between">
-              <span className="text-blue-100">Available</span>
-              <span className="font-bold">{BOOKS.filter((b) => b.availableCopies > 0).length}</span>
-            </div>
-            <div className="flex justify-between">
-              <span className="text-blue-100">Genres</span>
-              <span className="font-bold">{new Set(BOOKS.map((b) => b.genre)).size}</span>
+        {/* Stats or Sign-in CTA */}
+        {isPublic ? (
+          <div className="rounded-xl border border-blue-200 bg-gradient-to-br from-blue-600 to-violet-600 p-5 text-white">
+            <h2 className="mb-2 font-semibold">📖 Want to borrow?</h2>
+            <p className="mb-4 text-sm text-blue-100">Sign in to borrow, reserve, and track your reading history.</p>
+            <Link
+              href="/auth/login"
+              className="flex items-center justify-center gap-2 rounded-lg bg-white/20 py-2 text-sm font-semibold text-white hover:bg-white/30 transition-colors"
+            >
+              🔑 Sign In
+            </Link>
+            <Link
+              href="/auth/register"
+              className="mt-2 flex items-center justify-center gap-2 rounded-lg border border-white/20 py-2 text-sm font-semibold text-white/80 hover:bg-white/10 transition-colors"
+            >
+              ✏️ Register
+            </Link>
+          </div>
+        ) : (
+          <div className="rounded-xl border border-slate-200 bg-gradient-to-br from-blue-600 to-violet-600 p-5 text-white shadow-sm">
+            <h2 className="mb-3 font-semibold">📊 Library Stats</h2>
+            <div className="space-y-2 text-sm">
+              <div className="flex justify-between">
+                <span className="text-blue-100">Total Books</span>
+                <span className="font-bold">{BOOKS.length}</span>
+              </div>
+              <div className="flex justify-between">
+                <span className="text-blue-100">Available</span>
+                <span className="font-bold">{BOOKS.filter((b) => b.availableCopies > 0).length}</span>
+              </div>
+              <div className="flex justify-between">
+                <span className="text-blue-100">Genres</span>
+                <span className="font-bold">{new Set(BOOKS.map((b) => b.genre)).size}</span>
+              </div>
             </div>
           </div>
-        </div>
+        )}
       </aside>
     </div>
   );

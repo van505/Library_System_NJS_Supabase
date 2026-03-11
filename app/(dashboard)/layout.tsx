@@ -1,18 +1,24 @@
+"use client";
+import { useState, useEffect } from "react";
+import { useRouter, usePathname } from "next/navigation";
 import Link from "next/link";
-import Sidebar from "@/components/layout/sidebar";
+import Sidebar, { type Role } from "@/components/layout/sidebar";
 
 // ─────────────────────────────────────────────────────────────────────────────
-// 🔧 DEV: Change this to test different role views.
-//    Options: "student" | "staff" | "admin"
+// 🔧 DEV: mockRole toggle — switch between student / staff / admin in the header.
 //    Replace with real Supabase session lookup in Phase 2.
 // ─────────────────────────────────────────────────────────────────────────────
-const mockRole: "student" | "staff" | "admin" = "student";
 
-// Role-based display names and avatar initials for the top bar
-const roleConfig = {
-  student: { name: "Maria Santos", initials: "MS", email: "maria@school.edu" },
-  staff: { name: "Carlo Librarian", initials: "CL", email: "carlo@library.edu" },
-  admin: { name: "Admin User", initials: "AU", email: "admin@library.edu" },
+const ROLE_HOME: Record<string, string> = {
+  student: "/dashboard",
+  staff: "/staff/dashboard",
+  admin: "/admin/dashboard",
+};
+
+const ROLE_META: Record<string, { label: string; dot: string; initials: string; name: string }> = {
+  student: { label: "Student", dot: "bg-blue-500", initials: "MS", name: "Maria Santos" },
+  staff: { label: "Staff", dot: "bg-emerald-500", initials: "CL", name: "Carlo Librarian" },
+  admin: { label: "Admin", dot: "bg-violet-500", initials: "AU", name: "Admin User" },
 };
 
 export default function DashboardLayout({
@@ -20,7 +26,28 @@ export default function DashboardLayout({
 }: {
   children: React.ReactNode;
 }) {
-  const user = roleConfig[mockRole];
+  const router = useRouter();
+  const pathname = usePathname();
+  const [mockRole, setMockRole] = useState<Role>("student");
+  const [rolePickerOpen, setRolePickerOpen] = useState(false);
+
+  // Persist role in localStorage
+  useEffect(() => {
+    const saved = localStorage.getItem("mockRole") as Role;
+    if (saved && ["student", "staff", "admin"].includes(saved)) {
+      setMockRole(saved);
+    }
+  }, []);
+
+  function switchRole(role: Role) {
+    if (!role) return;
+    setMockRole(role);
+    localStorage.setItem("mockRole", role);
+    setRolePickerOpen(false);
+    router.push(ROLE_HOME[role]);
+  }
+
+  const meta = mockRole ? ROLE_META[mockRole] : ROLE_META.student;
 
   return (
     <div className="flex min-h-screen bg-slate-50">
@@ -33,36 +60,68 @@ export default function DashboardLayout({
       >
         {/* Top Navbar */}
         <header className="sticky top-0 z-30 flex h-14 items-center justify-between border-b border-slate-200 bg-white/90 backdrop-blur-sm px-6 shadow-sm">
-          {/* Search */}
+          {/* Left: Search */}
           <div className="flex items-center gap-3">
             <div className="relative">
-              <span className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-sm">
-                🔍
-              </span>
+              <span className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-sm">🔍</span>
               <input
                 id="global-search"
                 type="search"
                 placeholder="Search books, authors, shelves…"
-                className="h-8 w-72 rounded-full border border-slate-200 bg-slate-50 pl-9 pr-4 text-sm text-slate-700 placeholder:text-slate-400 focus:border-blue-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-100 transition-all"
+                className="h-8 w-64 rounded-full border border-slate-200 bg-slate-50 pl-9 pr-4 text-sm text-slate-700 placeholder:text-slate-400 focus:border-blue-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-100 transition-all"
               />
             </div>
           </div>
 
-          {/* Right side */}
+          {/* Right: Dev toggle + notifications + avatar */}
           <div className="flex items-center gap-3">
-            {/* Role badge */}
-            <span className="hidden sm:inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-slate-50 px-3 py-1 text-xs font-semibold text-slate-600 capitalize">
-              <span
-                className={`h-2 w-2 rounded-full ${
-                  mockRole === "admin"
-                    ? "bg-violet-500"
-                    : mockRole === "staff"
-                    ? "bg-emerald-500"
-                    : "bg-blue-500"
-                }`}
-              />
-              {mockRole}
-            </span>
+            {/* ── DEV role switcher ── */}
+            <div className="relative">
+              <button
+                id="mock-role-toggle"
+                onClick={() => setRolePickerOpen((v) => !v)}
+                className="hidden sm:flex items-center gap-2 rounded-full border border-dashed border-amber-400/60 bg-amber-50 px-3 py-1 text-xs font-semibold text-amber-700 hover:bg-amber-100 transition-colors"
+                title="DEV: Switch role to test different views"
+              >
+                <span className="text-[10px] font-bold text-amber-500 uppercase tracking-widest">DEV</span>
+                <span className={`h-2 w-2 rounded-full ${meta.dot}`} />
+                {meta.label}
+                <span className="text-amber-500">▾</span>
+              </button>
+
+              {rolePickerOpen && (
+                <>
+                  {/* Backdrop */}
+                  <div
+                    className="fixed inset-0 z-10"
+                    onClick={() => setRolePickerOpen(false)}
+                  />
+                  <div className="absolute right-0 top-full mt-1 z-20 w-44 rounded-xl border border-slate-200 bg-white py-1 shadow-lg animate-scaleIn">
+                    <p className="px-3 py-1.5 text-[10px] font-semibold uppercase tracking-widest text-slate-400">
+                      Switch Role
+                    </p>
+                    {(["student", "staff", "admin"] as Role[]).map((r) => {
+                      if (!r) return null;
+                      const m = ROLE_META[r];
+                      return (
+                        <button
+                          key={r}
+                          id={`role-option-${r}`}
+                          onClick={() => switchRole(r)}
+                          className={`flex w-full items-center gap-2.5 px-3 py-2 text-sm font-medium transition-colors hover:bg-slate-50 ${
+                            mockRole === r ? "text-blue-600" : "text-slate-700"
+                          }`}
+                        >
+                          <span className={`h-2 w-2 rounded-full ${m.dot}`} />
+                          {m.label}
+                          {mockRole === r && <span className="ml-auto text-blue-600">✓</span>}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </>
+              )}
+            </div>
 
             {/* Notifications */}
             <button
@@ -83,10 +142,10 @@ export default function DashboardLayout({
               className="flex items-center gap-2.5 rounded-full border border-slate-200 bg-slate-50 pl-2 pr-3 py-1 hover:bg-slate-100 transition-colors"
             >
               <div className="flex h-6 w-6 items-center justify-center rounded-full bg-gradient-to-br from-blue-500 to-violet-500 text-xs font-bold text-white">
-                {user.initials}
+                {meta.initials}
               </div>
               <span className="hidden sm:block text-xs font-medium text-slate-700">
-                {user.name}
+                {meta.name}
               </span>
             </Link>
           </div>

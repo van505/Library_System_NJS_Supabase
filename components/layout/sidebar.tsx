@@ -2,7 +2,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
-type Role = "student" | "staff" | "admin" | null;
+export type Role = "student" | "staff" | "admin" | null;
 
 type NavItem = {
   href: string;
@@ -10,52 +10,89 @@ type NavItem = {
   icon: string;
 };
 
+type NavSection = {
+  title: string;
+  items: NavItem[];
+};
+
 // ─── Nav definitions per role ─────────────────────────────────────────────────
 
-const studentNav: NavItem[] = [
-  { href: "/dashboard", label: "Dashboard", icon: "🏠" },
-  { href: "/catalog", label: "Catalog", icon: "📚" },
-  { href: "/ai-assistant", label: "AI Assistant", icon: "🤖" },
-  { href: "/my-books", label: "My Books", icon: "📖" },
-  { href: "/reservations", label: "Reservations", icon: "🔖" },
-  { href: "/favorites", label: "Favorites", icon: "❤️" },
-  { href: "/fines", label: "Fines", icon: "💸" },
-  { href: "/transactions", label: "Transactions", icon: "📋" },
+const studentSections: NavSection[] = [
+  {
+    title: "Library",
+    items: [
+      { href: "/dashboard", label: "Dashboard", icon: "🏠" },
+      { href: "/catalog", label: "Catalog", icon: "📚" },
+      { href: "/ai-assistant", label: "AI Assistant", icon: "🤖" },
+    ],
+  },
+  {
+    title: "My Activity",
+    items: [
+      { href: "/my-books", label: "My Books", icon: "📖" },
+      { href: "/reservations", label: "Reservations", icon: "🔖" },
+      { href: "/fines", label: "Fines", icon: "💸" },
+      { href: "/transactions", label: "Reading History", icon: "📋" },
+    ],
+  },
+  {
+    title: "Account",
+    items: [
+      { href: "/profile", label: "Profile", icon: "👤" },
+    ],
+  },
 ];
 
-const staffNav: NavItem[] = [
-  { href: "/staff/dashboard", label: "Dashboard", icon: "🗂️" },
-  { href: "/staff/manage-books", label: "Manage Books", icon: "📝" },
-  { href: "/staff/borrow-return", label: "Borrow / Return", icon: "↔️" },
-  { href: "/staff/reservations", label: "Reservations Queue", icon: "📬" },
-  { href: "/catalog", label: "Browse Catalog", icon: "📚" },
-  { href: "/ai-assistant", label: "AI Assistant", icon: "🤖" },
+const staffSections: NavSection[] = [
+  {
+    title: "Operations",
+    items: [
+      { href: "/staff/dashboard", label: "Dashboard", icon: "🗂️" },
+      { href: "/staff/manage-books", label: "Manage Books", icon: "📝" },
+      { href: "/staff/borrow-return", label: "Borrow / Return", icon: "↔️" },
+      { href: "/staff/reservations", label: "Reservations Queue", icon: "📬" },
+    ],
+  },
+  {
+    title: "Library",
+    items: [
+      { href: "/catalog", label: "Browse Catalog", icon: "📚" },
+      { href: "/ai-assistant", label: "AI Assistant", icon: "🤖" },
+    ],
+  },
+  {
+    title: "Account",
+    items: [
+      { href: "/profile", label: "Profile", icon: "👤" },
+    ],
+  },
 ];
 
-const adminNav: NavItem[] = [
-  { href: "/admin/dashboard", label: "Dashboard", icon: "⚡" },
-  { href: "/admin/manage-users", label: "Manage Users", icon: "👥" },
-  { href: "/admin/manage-staff", label: "Manage Staff", icon: "🛡️" },
-  { href: "/admin/reports", label: "Reports", icon: "📊" },
-  { href: "/admin/library-policies", label: "Policies", icon: "📜" },
-  { href: "/admin/settings", label: "Settings", icon: "⚙️" },
-  { href: "/staff/manage-books", label: "Manage Books", icon: "📝" },
-  { href: "/staff/borrow-return", label: "Borrow / Return", icon: "↔️" },
-  { href: "/catalog", label: "Browse Catalog", icon: "📚" },
-  { href: "/ai-assistant", label: "AI Assistant", icon: "🤖" },
-];
-
-const publicNav: NavItem[] = [
-  { href: "/", label: "Home", icon: "🏠" },
-  { href: "/catalog", label: "Browse Catalog", icon: "📚" },
-  { href: "/auth/login", label: "Sign In", icon: "🔑" },
-  { href: "/auth/register", label: "Register", icon: "✏️" },
-];
-
-const infoNav: NavItem[] = [
-  { href: "/profile", label: "Profile", icon: "👤" },
-  { href: "/about", label: "About", icon: "ℹ️" },
-  { href: "/contact", label: "Contact", icon: "✉️" },
+const adminSections: NavSection[] = [
+  {
+    title: "Administration",
+    items: [
+      { href: "/admin/dashboard", label: "Dashboard", icon: "⚡" },
+      { href: "/admin/manage-users", label: "Manage Users", icon: "👥" },
+      { href: "/admin/manage-staff", label: "Manage Staff", icon: "🛡️" },
+      { href: "/admin/reports", label: "Reports", icon: "📊" },
+      { href: "/admin/library-policies", label: "Policies", icon: "📜" },
+      { href: "/admin/settings", label: "Settings", icon: "⚙️" },
+    ],
+  },
+  {
+    title: "Management",
+    items: [
+      { href: "/staff/manage-books", label: "Manage Books", icon: "📝" },
+      { href: "/staff/borrow-return", label: "Borrow / Return", icon: "↔️" },
+    ],
+  },
+  {
+    title: "Library",
+    items: [
+      { href: "/catalog", label: "Browse Catalog", icon: "📚" },
+    ],
+  },
 ];
 
 // ─── Role config ──────────────────────────────────────────────────────────────
@@ -67,7 +104,7 @@ const roleConfig = {
     email: "maria@school.edu",
     badge: "Student",
     badgeColor: "bg-blue-500/20 text-blue-300",
-    sections: [{ title: "Student", items: studentNav }, { title: "General", items: infoNav }],
+    sections: studentSections,
   },
   staff: {
     name: "Carlo Librarian",
@@ -75,7 +112,7 @@ const roleConfig = {
     email: "carlo@library.edu",
     badge: "Library Staff",
     badgeColor: "bg-emerald-500/20 text-emerald-300",
-    sections: [{ title: "Staff", items: staffNav }, { title: "General", items: infoNav }],
+    sections: staffSections,
   },
   admin: {
     name: "Admin User",
@@ -83,10 +120,7 @@ const roleConfig = {
     email: "admin@library.edu",
     badge: "Administrator",
     badgeColor: "bg-violet-500/20 text-violet-300",
-    sections: [
-      { title: "Administration", items: adminNav },
-      { title: "General", items: infoNav },
-    ],
+    sections: adminSections,
   },
 };
 
@@ -96,7 +130,7 @@ function NavLink({ item }: { item: NavItem }) {
   const pathname = usePathname();
   const isActive =
     pathname === item.href ||
-    (item.href !== "/" && pathname.startsWith(item.href));
+    (item.href !== "/" && item.href.length > 1 && pathname.startsWith(item.href));
 
   return (
     <Link
@@ -107,7 +141,7 @@ function NavLink({ item }: { item: NavItem }) {
           : "text-slate-400 hover:bg-slate-800 hover:text-white"
       }`}
     >
-      <span className="text-base leading-none">{item.icon}</span>
+      <span className="text-base leading-none w-5 text-center">{item.icon}</span>
       <span>{item.label}</span>
       {isActive && (
         <span className="ml-auto h-1.5 w-1.5 rounded-full bg-blue-300 badge-pulse" />
@@ -116,10 +150,10 @@ function NavLink({ item }: { item: NavItem }) {
   );
 }
 
-function NavSection({ title, items }: { title: string; items: NavItem[] }) {
+function SidebarSection({ title, items }: NavSection) {
   return (
-    <div className="space-y-1">
-      <p className="px-3 py-1 text-xs font-semibold uppercase tracking-widest text-slate-500">
+    <div className="space-y-0.5">
+      <p className="px-3 pb-1 pt-2 text-[10px] font-semibold uppercase tracking-widest text-slate-500">
         {title}
       </p>
       {items.map((item) => (
@@ -151,18 +185,26 @@ export default function Sidebar({ role }: { role?: Role }) {
       </div>
 
       {/* Navigation */}
-      <nav className="flex-1 space-y-6 px-3 py-4">
+      <nav className="flex-1 px-3 py-3 space-y-1">
         {config ? (
           config.sections.map((section) => (
-            <NavSection
+            <SidebarSection
               key={section.title}
               title={section.title}
               items={section.items}
             />
           ))
         ) : (
-          // Public / unauthenticated view
-          <NavSection title="Public" items={publicNav} />
+          /* Public / unauthenticated view */
+          <SidebarSection
+            title="Public"
+            items={[
+              { href: "/", label: "Home", icon: "🏠" },
+              { href: "/catalog", label: "Browse Catalog", icon: "📚" },
+              { href: "/auth/login", label: "Sign In", icon: "🔑" },
+              { href: "/auth/register", label: "Register", icon: "✏️" },
+            ]}
+          />
         )}
       </nav>
 
@@ -171,7 +213,7 @@ export default function Sidebar({ role }: { role?: Role }) {
         {config ? (
           <div className="space-y-2">
             {/* Role badge */}
-            <div className={`mx-2 rounded-md px-2 py-1 text-center text-xs font-semibold ${config.badgeColor}`}>
+            <div className={`mx-1 rounded-md px-2 py-1 text-center text-xs font-semibold ${config.badgeColor}`}>
               {config.badge}
             </div>
             {/* User info + logout */}
@@ -186,14 +228,13 @@ export default function Sidebar({ role }: { role?: Role }) {
               <Link
                 href="/auth/login"
                 title="Sign out"
-                className="text-slate-500 hover:text-red-400 transition-colors text-xs"
+                className="flex-shrink-0 text-slate-500 hover:text-red-400 transition-colors text-xs"
               >
-                →
+                ⏻
               </Link>
             </div>
           </div>
         ) : (
-          // Unauthenticated footer
           <Link
             href="/auth/login"
             className="flex w-full items-center justify-center gap-2 rounded-lg bg-blue-600 px-3 py-2 text-xs font-semibold text-white hover:bg-blue-500 transition-colors"
