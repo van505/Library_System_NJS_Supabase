@@ -107,9 +107,8 @@ export default function MyBooksPage() {
                   </div>
                   <div className="text-right flex-shrink-0">
                     <p className="text-xs font-medium text-slate-500">Due: {r.dueDate}</p>
-                    <span className={`mt-1 inline-block rounded-full px-2 py-0.5 text-xs font-semibold ${
-                      r.status === "overdue" ? "bg-red-100 text-red-700" : daysLeft <= 3 ? "bg-amber-100 text-amber-700" : "bg-emerald-100 text-emerald-700"
-                    }`}>
+                    <span className={`mt-1 inline-block rounded-full px-2 py-0.5 text-xs font-semibold ${r.status === "overdue" ? "bg-red-100 text-red-700" : daysLeft <= 3 ? "bg-amber-100 text-amber-700" : "bg-emerald-100 text-emerald-700"
+                      }`}>
                       {r.status === "overdue" ? `${Math.abs(daysLeft)}d overdue` : `${daysLeft}d left`}
                     </span>
                   </div>

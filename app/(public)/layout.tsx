@@ -7,10 +7,10 @@ export default function PublicLayout({
 }) {
   return (
     <div className="min-h-screen bg-slate-50 flex flex-col">
-      {/* Public Top Navbar */}
+
       <header className="sticky top-0 z-30 border-b border-slate-200 bg-white/95 backdrop-blur-sm shadow-sm">
         <div className="mx-auto flex h-14 max-w-7xl items-center justify-between px-4 sm:px-6">
-          {/* Logo */}
+
           <Link href="/" className="flex items-center gap-2.5 group" id="public-logo-link">
             <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-blue-600 text-base shadow-sm group-hover:bg-blue-700 transition-colors">
               📚
@@ -21,7 +21,7 @@ export default function PublicLayout({
             </div>
           </Link>
 
-          {/* Nav links */}
+
           <nav className="flex items-center gap-1">
             <Link
               href="/"
@@ -35,18 +35,18 @@ export default function PublicLayout({
               id="nav-catalog"
               className="rounded-lg px-3 py-1.5 text-sm font-medium text-slate-600 hover:bg-slate-100 hover:text-slate-900 transition-colors"
             >
-              📚 Catalog
+              Catalog
             </Link>
             <Link
               href="/ai-assistant"
               id="nav-ai-assistant"
               className="rounded-lg px-3 py-1.5 text-sm font-medium text-slate-600 hover:bg-slate-100 hover:text-slate-900 transition-colors"
             >
-              🤖 AI Assistant
+              AI Assistant
             </Link>
           </nav>
 
-          {/* Auth buttons */}
+
           <div className="flex items-center gap-2">
             <Link
               href="/auth/login"
@@ -66,12 +66,10 @@ export default function PublicLayout({
         </div>
       </header>
 
-      {/* Page content */}
       <main className="flex-1 mx-auto w-full max-w-7xl px-4 sm:px-6 py-6">
         <div className="animate-fadeIn">{children}</div>
       </main>
 
-      {/* Footer */}
       <footer className="border-t border-slate-200 bg-white py-6">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 flex flex-col sm:flex-row items-center justify-between gap-3">
           <div className="flex items-center gap-2 text-sm text-slate-500">

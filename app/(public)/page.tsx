@@ -19,7 +19,7 @@ export default function Home() {
 
   return (
     <div className="space-y-12">
-      {/* ── Hero ─────────────────────────────────────────────────── */}
+
       <section className="hero-gradient relative overflow-hidden rounded-2xl px-8 py-14 md:px-14">
         <div className="relative z-10 max-w-xl">
           <div className="mb-5 inline-flex items-center gap-2 rounded-full border border-blue-500/30 bg-blue-500/10 px-3 py-1 text-xs text-blue-300">
@@ -40,36 +40,28 @@ export default function Home() {
               id="hero-browse-catalog"
               className="inline-flex items-center gap-2 rounded-xl bg-blue-600 px-6 py-3 text-sm font-semibold text-white shadow-lg hover:bg-blue-500 transition-all hover:shadow-blue-500/25 hover:shadow-xl"
             >
-              📚 Browse Catalog
+              Browse Catalog
             </Link>
             <Link
               href="/ai-assistant"
               id="hero-ai-assistant"
               className="inline-flex items-center gap-2 rounded-xl border border-white/20 bg-white/10 px-6 py-3 text-sm font-semibold text-white backdrop-blur-sm hover:bg-white/20 transition-all"
             >
-              🤖 Ask AI Assistant
+              Ask AI Assistant
             </Link>
           </div>
         </div>
 
-        {/* Decorative */}
         <div className="absolute -right-16 -top-16 h-64 w-64 rounded-full bg-blue-600/10 blur-3xl" />
         <div className="absolute -bottom-16 right-32 h-48 w-48 rounded-full bg-violet-600/10 blur-2xl" />
         <div className="absolute right-8 top-8 hidden md:block">
           <div className="grid grid-cols-2 gap-2 opacity-60">
-            {["📚", "📖", "✏️", "🔬", "🌍", "🎨", "🔢", "🧪"].map((e, i) => (
-              <div
-                key={i}
-                className="flex h-10 w-10 items-center justify-center rounded-lg bg-white/5 text-xl backdrop-blur-sm border border-white/10"
-              >
-                {e}
-              </div>
-            ))}
+
           </div>
         </div>
       </section>
 
-      {/* ── Stats ────────────────────────────────────────────────── */}
+
       <section className="grid grid-cols-2 gap-4 md:grid-cols-4">
         {stats.map((s, i) => (
           <div
@@ -88,7 +80,6 @@ export default function Home() {
         ))}
       </section>
 
-      {/* ── Two-column CTAs ──────────────────────────────────────── */}
       <section className="grid gap-4 md:grid-cols-2">
         <Link
           href="/catalog"
@@ -129,7 +120,6 @@ export default function Home() {
         </Link>
       </section>
 
-      {/* ── Featured Books ───────────────────────────────────────── */}
       <section>
         <div className="mb-5 flex items-center justify-between">
           <h2 className="text-xl font-bold text-slate-900">⭐ Highly Rated Books</h2>
@@ -159,11 +149,10 @@ export default function Home() {
                 <div className="mt-2 flex items-center justify-between">
                   <span className="text-xs text-amber-500">{"★".repeat(book.rating)}</span>
                   <span
-                    className={`rounded-full px-2 py-0.5 text-xs font-medium ${
-                      book.availableCopies > 0
-                        ? "bg-emerald-50 text-emerald-700"
-                        : "bg-red-50 text-red-700"
-                    }`}
+                    className={`rounded-full px-2 py-0.5 text-xs font-medium ${book.availableCopies > 0
+                      ? "bg-emerald-50 text-emerald-700"
+                      : "bg-red-50 text-red-700"
+                      }`}
                   >
                     {book.availableCopies > 0 ? `${book.availableCopies} available` : "Borrowed"}
                   </span>
@@ -174,7 +163,6 @@ export default function Home() {
         </div>
       </section>
 
-      {/* ── Sign-in CTA ──────────────────────────────────────────── */}
       <section className="rounded-2xl bg-gradient-to-br from-slate-900 to-slate-800 p-8 text-center">
         <div className="mx-auto max-w-lg">
           <p className="text-xs font-semibold uppercase tracking-widest text-blue-400 mb-3">For Students & Staff</p>

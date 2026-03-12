@@ -23,7 +23,6 @@ const activityFeed = [
 export default function StaffDashboardPage() {
   return (
     <div className="space-y-6 animate-fadeIn">
-      {/* Header */}
       <div className="flex items-center justify-between">
         <div>
           <h1 className="text-2xl font-bold text-slate-900">🗂️ Staff Dashboard</h1>
@@ -41,7 +40,6 @@ export default function StaffDashboardPage() {
         </div>
       </div>
 
-      {/* Stats */}
       <div className="grid gap-4 md:grid-cols-4">
         {[
           { label: "Active Borrows", value: activeRecords.length, icon: "📖", bg: "#eff6ff", color: "#3b82f6", href: "/transactions" },
@@ -65,7 +63,6 @@ export default function StaffDashboardPage() {
         ))}
       </div>
 
-      {/* Quick Actions */}
       <div className="grid gap-3 grid-cols-2 md:grid-cols-4">
         {[
           { label: "Process Borrow / Return", icon: "↔️", href: "/staff/borrow-return", color: "from-blue-500 to-blue-600" },
@@ -84,9 +81,7 @@ export default function StaffDashboardPage() {
         ))}
       </div>
 
-      {/* Main Grid */}
       <div className="grid gap-5 lg:grid-cols-2">
-        {/* Activity Feed */}
         <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
           <div className="mb-4 flex items-center justify-between">
             <h2 className="font-semibold text-slate-900">🕐 Activity Feed</h2>
@@ -113,9 +108,7 @@ export default function StaffDashboardPage() {
           </div>
         </div>
 
-        {/* Pending Actions */}
         <div className="space-y-5">
-          {/* Reservations Pending Approval */}
           <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
             <div className="mb-4 flex items-center justify-between">
               <h2 className="font-semibold text-slate-900">📬 Pending Reservations</h2>
@@ -143,7 +136,6 @@ export default function StaffDashboardPage() {
             </div>
           </div>
 
-          {/* Overdue Alerts */}
           {overdueRecords.length > 0 && (
             <div className="rounded-xl border border-red-200 bg-red-50 p-5">
               <h2 className="mb-3 font-semibold text-red-800">⚠️ Overdue — Action Required</h2>

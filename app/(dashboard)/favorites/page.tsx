@@ -24,7 +24,6 @@ export default function FavoritesPage() {
               key={book.id}
               className={`book-card-hover animate-fadeIn stagger-${Math.min(i + 1, 5)} group relative overflow-hidden rounded-xl border border-slate-200 bg-white`}
             >
-              {/* Remove button */}
               <button className="absolute right-3 top-3 z-10 flex h-7 w-7 items-center justify-center rounded-full bg-white/90 text-rose-500 shadow-sm hover:bg-rose-50 transition-colors text-sm"
                 title="Remove from favorites">
                 ❤️
@@ -51,9 +50,8 @@ export default function FavoritesPage() {
                   <div className="mt-3 flex items-center justify-between">
                     <span className="text-xs text-slate-400">📍 Shelf {book.shelfLocation}</span>
                     <span
-                      className={`rounded-full px-2 py-0.5 text-xs font-medium ${
-                        book.availableCopies > 0 ? "bg-emerald-50 text-emerald-700" : "bg-red-50 text-red-700"
-                      }`}
+                      className={`rounded-full px-2 py-0.5 text-xs font-medium ${book.availableCopies > 0 ? "bg-emerald-50 text-emerald-700" : "bg-red-50 text-red-700"
+                        }`}
                     >
                       {book.availableCopies > 0 ? `${book.availableCopies} available` : "Borrowed"}
                     </span>

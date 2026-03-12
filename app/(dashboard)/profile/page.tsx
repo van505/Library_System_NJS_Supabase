@@ -22,7 +22,6 @@ export default function ProfilePage() {
   const [pwError, setPwError] = useState("");
 
   useEffect(() => {
-    // Load session name/email if available
     try {
       const s = JSON.parse(localStorage.getItem("mockSession") ?? "{}");
       if (s.name) setName(s.name);
@@ -37,7 +36,6 @@ export default function ProfilePage() {
 
   function saveProfile(e: React.FormEvent) {
     e.preventDefault();
-    // Update the session name in localStorage
     try {
       const s = JSON.parse(localStorage.getItem("mockSession") ?? "{}");
       localStorage.setItem("mockSession", JSON.stringify({ ...s, name, email }));
@@ -68,7 +66,6 @@ export default function ProfilePage() {
         <p className="mt-1 text-sm text-slate-500">Manage your account information and preferences.</p>
       </div>
 
-      {/* Profile Card */}
       <div className="rounded-2xl border border-slate-200 bg-white overflow-hidden">
         <div className="h-24 bg-gradient-to-r from-blue-600 via-violet-500 to-blue-700" />
         <div className="px-6 pb-6">
@@ -98,7 +95,6 @@ export default function ProfilePage() {
         </div>
       </div>
 
-      {/* Edit Form */}
       <div className="rounded-xl border border-slate-200 bg-white p-5 space-y-4">
         <h2 className="font-semibold text-slate-900">Edit Account Information</h2>
         <form onSubmit={saveProfile} className="space-y-4">
@@ -126,7 +122,6 @@ export default function ProfilePage() {
         </form>
       </div>
 
-      {/* Change Password */}
       <div className="rounded-xl border border-slate-200 bg-white p-5 space-y-4">
         <h2 className="font-semibold text-slate-900">Change Password</h2>
         <form onSubmit={updatePassword} className="space-y-3">

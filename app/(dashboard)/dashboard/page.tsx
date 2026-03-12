@@ -4,7 +4,6 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { BOOKS, BORROW_RECORDS, RESERVATIONS } from "@/lib/mock-data";
 
-// ─── Mock student data ──────────────────────────────────────────────────────────
 const MY_USER_ID = 1;
 const TODAY = new Date("2026-03-11");
 const borrowedBookIds = new Set(BORROW_RECORDS.filter((r) => r.userId === MY_USER_ID).map((r) => r.bookId));
@@ -76,7 +75,6 @@ export default function StudentDashboardPage() {
     <div className="space-y-6 animate-fadeIn">
       {toast && <Toast msg={toast} onClose={() => setToast("")} />}
 
-      {/* ── Header ─── */}
       <div className="flex flex-col gap-1 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <h1 className="text-2xl font-bold text-slate-900">Welcome back! 👋</h1>
@@ -93,7 +91,6 @@ export default function StudentDashboardPage() {
         </Link>
       </div>
 
-      {/* ── Stats ─── */}
       <section className="grid grid-cols-3 gap-4">
         {[
           { label: "Books Borrowed", value: myActiveBooks.length, icon: "📖", bg: "#eff6ff", href: "/my-books" },
@@ -114,7 +111,6 @@ export default function StudentDashboardPage() {
         ))}
       </section>
 
-      {/* ── Quick Actions ─── */}
       <section className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
         <h2 className="mb-4 font-semibold text-slate-800">⚡ Quick Actions</h2>
         <div className="grid grid-cols-3 gap-3 md:grid-cols-6">
@@ -131,11 +127,8 @@ export default function StudentDashboardPage() {
         </div>
       </section>
 
-      {/* ── Main 2-col grid ─── */}
       <div className="grid gap-5 lg:grid-cols-[1fr_320px]">
-        {/* Left */}
         <div className="space-y-5">
-          {/* Due Soon */}
           <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
             <div className="mb-4 flex items-center justify-between">
               <h2 className="font-semibold text-slate-800">📅 Due Soon (next 3 days)</h2>
@@ -164,9 +157,8 @@ export default function StudentDashboardPage() {
                       </div>
                       <button
                         onClick={() => isOverdue ? payFine(r) : renewBook(r)}
-                        className={`rounded-lg px-3 py-1.5 text-xs font-semibold text-white ${
-                          isOverdue ? "bg-red-500 hover:bg-red-600" : "bg-amber-500 hover:bg-amber-600"
-                        } transition-colors`}
+                        className={`rounded-lg px-3 py-1.5 text-xs font-semibold text-white ${isOverdue ? "bg-red-500 hover:bg-red-600" : "bg-amber-500 hover:bg-amber-600"
+                          } transition-colors`}
                       >
                         {isOverdue ? "Pay Fine" : "Renew"}
                       </button>
@@ -177,7 +169,6 @@ export default function StudentDashboardPage() {
             )}
           </div>
 
-          {/* My Reservations */}
           <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
             <div className="mb-4 flex items-center justify-between">
               <h2 className="font-semibold text-slate-800">🔖 My Reservations</h2>
@@ -193,9 +184,8 @@ export default function StudentDashboardPage() {
                       <p className="text-sm font-semibold text-slate-800">{r.bookTitle}</p>
                       <p className="text-xs text-slate-500">Queue #{r.queuePosition} · Expires {r.expiryDate}</p>
                     </div>
-                    <span className={`rounded-full px-2.5 py-0.5 text-xs font-semibold ${
-                      r.status === "ready" ? "bg-emerald-100 text-emerald-700" : "bg-blue-100 text-blue-700"
-                    }`}>
+                    <span className={`rounded-full px-2.5 py-0.5 text-xs font-semibold ${r.status === "ready" ? "bg-emerald-100 text-emerald-700" : "bg-blue-100 text-blue-700"
+                      }`}>
                       {r.status === "ready" ? "✅ Ready" : "⏳ Pending"}
                     </span>
                   </div>
@@ -205,7 +195,6 @@ export default function StudentDashboardPage() {
           </div>
         </div>
 
-        {/* Right — Recommendations */}
         <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
           <h2 className="mb-4 font-semibold text-slate-800">💡 You Might Like</h2>
           <div className="space-y-3">
@@ -228,9 +217,8 @@ export default function StudentDashboardPage() {
                 </div>
                 <div className="flex flex-col items-end gap-1">
                   <span className="text-xs text-amber-500">{"★".repeat(book.rating)}</span>
-                  <span className={`rounded-full px-1.5 py-0.5 text-[10px] font-medium ${
-                    book.availableCopies > 0 ? "bg-emerald-50 text-emerald-700" : "bg-red-50 text-red-600"
-                  }`}>
+                  <span className={`rounded-full px-1.5 py-0.5 text-[10px] font-medium ${book.availableCopies > 0 ? "bg-emerald-50 text-emerald-700" : "bg-red-50 text-red-600"
+                    }`}>
                     {book.availableCopies > 0 ? `${book.availableCopies} avail.` : "Borrowed"}
                   </span>
                 </div>

@@ -14,7 +14,7 @@ export default function DashboardAIAssistantPage() {
     }
   }, []);
 
-  // While checking auth, render nothing to avoid flash
+
   if (isAuthenticated === null) {
     return <div className="flex h-64 items-center justify-center text-slate-400">Loading…</div>;
   }

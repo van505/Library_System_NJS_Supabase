@@ -11,8 +11,8 @@ const allTransactions = [
     note: r.returnDate
       ? `Returned on ${r.returnDate}`
       : r.status === "overdue"
-      ? `Overdue since ${r.dueDate}${r.fine ? ` · Fine: ₱${r.fine}` : ""}`
-      : `Due: ${r.dueDate}`,
+        ? `Overdue since ${r.dueDate}${r.fine ? ` · Fine: ₱${r.fine}` : ""}`
+        : `Due: ${r.dueDate}`,
   })),
 ];
 
@@ -32,7 +32,6 @@ export default function TransactionsPage() {
         <p className="mt-1 text-sm text-slate-500">Complete history of all your library transactions.</p>
       </div>
 
-      {/* Filters */}
       <div className="flex flex-wrap items-center gap-2 rounded-xl border border-slate-200 bg-white p-4">
         <div className="relative flex-1 min-w-48">
           <span className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-xs">🔍</span>
@@ -56,7 +55,6 @@ export default function TransactionsPage() {
         </select>
       </div>
 
-      {/* Transaction list */}
       <div className="rounded-xl border border-slate-200 bg-white overflow-hidden">
         <div className="border-b border-slate-100 bg-slate-50 px-5 py-3">
           <h2 className="font-semibold text-slate-900">Transaction History</h2>

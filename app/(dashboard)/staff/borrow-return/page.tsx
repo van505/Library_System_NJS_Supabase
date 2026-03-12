@@ -35,7 +35,6 @@ export default function BorrowReturnPage() {
         <p className="mt-1 text-sm text-slate-500">Process book borrows and returns for library members.</p>
       </div>
 
-      {/* Tab Toggle */}
       <div className="flex rounded-xl border border-slate-200 bg-slate-100 p-1 w-fit">
         {(["borrow", "return"] as const).map(t => (
           <button
@@ -61,13 +60,11 @@ export default function BorrowReturnPage() {
         </div>
       ) : (
         <div className="grid gap-6 lg:grid-cols-2">
-          {/* Form */}
           <div className="rounded-xl border border-slate-200 bg-white p-5 space-y-4">
             <h2 className="font-semibold text-slate-900">
               {tab === "borrow" ? "📖 New Borrow" : "↩️ Process Return"}
             </h2>
 
-            {/* Student Lookup */}
             <div className="space-y-1">
               <label className="block text-xs font-semibold text-slate-600">Student ID or Name</label>
               <input
@@ -84,7 +81,6 @@ export default function BorrowReturnPage() {
               )}
             </div>
 
-            {/* Book Lookup */}
             <div className="space-y-1">
               <label className="block text-xs font-semibold text-slate-600">
                 {tab === "borrow" ? "Book to Borrow" : "Book to Return"}
@@ -131,7 +127,6 @@ export default function BorrowReturnPage() {
               )}
             </div>
 
-            {/* Due Date (borrow only) */}
             {tab === "borrow" && (
               <div className="space-y-1">
                 <label className="block text-xs font-semibold text-slate-600">Due Date</label>
@@ -152,7 +147,6 @@ export default function BorrowReturnPage() {
             </button>
           </div>
 
-          {/* Info Panel */}
           <div className="space-y-4">
             <div className="rounded-xl border border-slate-200 bg-white p-5">
               <h2 className="mb-3 font-semibold text-slate-900">📋 How to Use</h2>

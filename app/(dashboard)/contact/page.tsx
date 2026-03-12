@@ -16,7 +16,7 @@ export default function ContactPage() {
       </div>
 
       <div className="grid gap-6 md:grid-cols-2">
-        {/* Contact Form */}
+
         <div className="rounded-xl border border-slate-200 bg-white p-5 space-y-4">
           <h2 className="font-semibold text-slate-900">Send a Message</h2>
           <div className="space-y-3">
@@ -60,7 +60,7 @@ export default function ContactPage() {
           </button>
         </div>
 
-        {/* Contact Info */}
+
         <div className="space-y-4">
           {contactInfo.map(c => (
             <a

@@ -76,7 +76,9 @@ export default function ManageBooksPage() {
       coverColor: "#64748b",
       coverText: addForm.title.slice(0, 2).toUpperCase(),
       tags: [],
+      section: ""
     };
+
     setBooks((prev) => [newBook, ...prev]);
     setShowAdd(false);
     setAddForm({ title: "", author: "", genre: "", shelfLocation: "", totalCopies: "1" });
@@ -140,7 +142,6 @@ export default function ManageBooksPage() {
         </button>
       </div>
 
-      {/* Add Book Modal */}
       {showAdd && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-sm p-4">
           <div className="w-full max-w-lg animate-scaleIn rounded-2xl border border-slate-200 bg-white p-6 shadow-2xl">
@@ -176,7 +177,6 @@ export default function ManageBooksPage() {
         </div>
       )}
 
-      {/* Edit Book Modal */}
       {editBook && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-sm p-4">
           <div className="w-full max-w-lg animate-scaleIn rounded-2xl border border-slate-200 bg-white p-6 shadow-2xl">
@@ -212,7 +212,6 @@ export default function ManageBooksPage() {
         </div>
       )}
 
-      {/* Search */}
       <div className="relative">
         <span className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-sm">🔍</span>
         <input
@@ -224,7 +223,6 @@ export default function ManageBooksPage() {
         />
       </div>
 
-      {/* Books Table */}
       <div className="rounded-xl border border-slate-200 bg-white overflow-hidden">
         <div className="border-b border-slate-100 bg-slate-50 px-5 py-3 flex items-center justify-between">
           <h2 className="font-semibold text-slate-900">All Books ({filtered.length})</h2>
