@@ -88,7 +88,28 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   async function signOut() {
     const supabase = createClient();
-    await supabase.auth.signOut();
+    // Best-effort Supabase sign-out (may fail if credentials are invalid)
+    try {
+      await supabase.auth.signOut();
+    } catch { /* ignore */ }
+
+    // "Scorched Earth" — manually purge all sb-* cookies
+    if (typeof document !== "undefined") {
+      document.cookie.split(";").forEach((c) => {
+        const key = c.split("=")[0].trim();
+        if (key.startsWith("sb-")) {
+          document.cookie = `${key}=; expires=Thu, 01 Jan 1970 00:00:00 GMT; path=/`;
+        }
+      });
+    }
+
+    // Purge Supabase localStorage token
+    if (typeof localStorage !== "undefined") {
+      Object.keys(localStorage).forEach((key) => {
+        if (key.startsWith("sb-")) localStorage.removeItem(key);
+      });
+    }
+
     setUser(null);
     setProfile(null);
   }

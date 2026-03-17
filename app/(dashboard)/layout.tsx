@@ -141,7 +141,8 @@ export default function DashboardLayout({
                 id="logout-btn"
                 onClick={async () => {
                   await signOut();
-                  router.push("/auth/login");
+                  // Hard redirect — bypasses proxy session check on navigations
+                  window.location.href = "/auth/login";
                 }}
                 title="Sign out"
                 className="flex h-8 w-8 items-center justify-center rounded-full text-slate-400 hover:bg-red-50 hover:text-red-500 transition-colors text-sm"

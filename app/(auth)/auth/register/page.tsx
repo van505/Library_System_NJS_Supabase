@@ -12,7 +12,6 @@ export default function RegisterPage() {
     email: "",
     password: "",
     confirm: "",
-    role: "student",
     terms: false,
   });
   const [error, setError] = useState("");
@@ -44,7 +43,7 @@ export default function RegisterPage() {
       options: {
         data: {
           full_name: form.name.trim(),
-          role: form.role,
+          role: "student", // Students only — staff/admin are provisioned by the system admin
         },
       },
     });
@@ -55,9 +54,8 @@ export default function RegisterPage() {
       return;
     }
 
-    // Redirect to the user's dashboard
-    const role = form.role.toLowerCase();
-    router.push(`/${role}/dashboard`);
+    // All new registrations are students
+    router.push("/student/dashboard");
     router.refresh();
   }
 
@@ -68,8 +66,13 @@ export default function RegisterPage() {
         <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-2xl bg-blue-600 text-3xl shadow-xl shadow-blue-900/50">
           📚
         </div>
-        <h1 className="text-2xl font-bold text-white">Create Account</h1>
-        <p className="mt-1 text-sm text-slate-400">Register to access the school library</p>
+        <h1 className="text-2xl font-bold text-white">Student Registration</h1>
+        <p className="mt-1 text-sm text-slate-400">Create a student library account</p>
+      </div>
+
+      {/* Staff / Admin notice */}
+      <div className="mb-4 rounded-xl border border-amber-500/30 bg-amber-500/10 px-4 py-3 text-xs text-amber-300">
+        🛡️ <strong>Staff & Admin accounts</strong> must be provisioned by the System Administrator.
       </div>
 
       {/* Card */}
@@ -108,22 +111,13 @@ export default function RegisterPage() {
             </div>
           ))}
 
-          <div className="space-y-1">
-            <label
-              htmlFor="role"
-              className="block text-xs font-semibold uppercase tracking-wide text-slate-300"
-            >
-              Role
-            </label>
-            <select
-              id="role"
-              value={form.role}
-              onChange={(e) => update("role", e.target.value)}
-              className="block w-full rounded-xl border border-white/10 bg-slate-900 px-4 py-3 text-sm text-white focus:border-blue-400 focus:outline-none focus:ring-2 focus:ring-blue-500/30 transition-all"
-            >
-              <option value="student" className="bg-slate-900">Student</option>
-              <option value="staff" className="bg-slate-900">Staff</option>
-            </select>
+          {/* Role badge — students only */}
+          <div className="flex items-center gap-2 rounded-xl border border-blue-500/30 bg-blue-500/10 px-4 py-2.5">
+            <span className="text-base">🎓</span>
+            <div>
+              <p className="text-xs font-semibold text-blue-300">Role: Student</p>
+              <p className="text-[10px] text-slate-400">All public registrations are student accounts</p>
+            </div>
           </div>
 
           <div className="flex items-start gap-2">
@@ -159,7 +153,7 @@ export default function RegisterPage() {
                 Creating account…
               </>
             ) : (
-              "Create Account →"
+              "Create Student Account →"
             )}
           </button>
         </form>
