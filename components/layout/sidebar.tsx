@@ -2,7 +2,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
-export type Role = "student" | "staff" | "admin" | null;
+export type Role = "student" | "staff" | "admin";
 
 type NavItem = {
   href: string;
@@ -21,24 +21,24 @@ const studentSections: NavSection[] = [
   {
     title: "Library",
     items: [
-      { href: "/dashboard", label: "Dashboard", icon: "🏠" },
-      { href: "/catalog", label: "Catalog", icon: "📚" },
-      { href: "/ai-assistant", label: "AI Assistant", icon: "🤖" },
+      { href: "/student/dashboard", label: "Dashboard", icon: "🏠" },
+      { href: "/student/catalog", label: "Catalog", icon: "📚" },
+      { href: "/student/ai-chatbot", label: "AI Chatbot", icon: "🤖" },
     ],
   },
   {
     title: "My Activity",
     items: [
-      { href: "/my-books", label: "My Books", icon: "📖" },
-      { href: "/reservations", label: "Reservations", icon: "🔖" },
-      { href: "/fines", label: "Fines", icon: "💸" },
-      { href: "/transactions", label: "Reading History", icon: "📋" },
+      { href: "/student/my-books", label: "My Books", icon: "📖" },
+      { href: "/student/reservations", label: "Reservations", icon: "🔖" },
+      { href: "/student/fines", label: "Fines", icon: "💸" },
+      { href: "/student/transactions", label: "Reading History", icon: "📋" },
     ],
   },
   {
     title: "Account",
     items: [
-      { href: "/profile", label: "Profile", icon: "👤" },
+      { href: "/student/profile", label: "Profile", icon: "👤" },
     ],
   },
 ];
@@ -56,14 +56,14 @@ const staffSections: NavSection[] = [
   {
     title: "Library",
     items: [
-      { href: "/catalog", label: "Browse Catalog", icon: "📚" },
-      { href: "/ai-assistant", label: "AI Assistant", icon: "🤖" },
+      { href: "/staff/catalog", label: "Browse Catalog", icon: "📚" },
+      { href: "/staff/ai-chatbot", label: "AI Chatbot", icon: "🤖" },
     ],
   },
   {
     title: "Account",
     items: [
-      { href: "/profile", label: "Profile", icon: "👤" },
+      { href: "/staff/profile", label: "Profile", icon: "👤" },
     ],
   },
 ];
@@ -90,43 +90,29 @@ const adminSections: NavSection[] = [
   {
     title: "Library",
     items: [
-      { href: "/catalog", label: "Browse Catalog", icon: "📚" },
+      { href: "/admin/catalog", label: "Browse Catalog", icon: "📚" },
+      { href: "/admin/ai-chatbot", label: "AI Chatbot", icon: "🤖" },
     ],
   },
 ];
 
-// ─── Role config ──────────────────────────────────────────────────────────────
+// ─── Role → sections mapping ──────────────────────────────────────────────────
 
-const roleConfig = {
-  student: {
-    name: "Maria Santos",
-    initials: "MS",
-    email: "maria@school.edu",
-    badge: "Student",
-    badgeColor: "bg-blue-500/20 text-blue-300",
-    sections: studentSections,
-  },
-  staff: {
-    name: "Carlo Librarian",
-    initials: "CL",
-    email: "carlo@library.edu",
-    badge: "Library Staff",
-    badgeColor: "bg-emerald-500/20 text-emerald-300",
-    sections: staffSections,
-  },
-  admin: {
-    name: "Admin User",
-    initials: "AU",
-    email: "admin@library.edu",
-    badge: "Administrator",
-    badgeColor: "bg-violet-500/20 text-violet-300",
-    sections: adminSections,
-  },
+const sectionsByRole: Record<Role, NavSection[]> = {
+  student: studentSections,
+  staff: staffSections,
+  admin: adminSections,
+};
+
+const roleBadge: Record<Role, { label: string; color: string }> = {
+  student: { label: "Student", color: "bg-blue-500/20 text-blue-300" },
+  staff: { label: "Library Staff", color: "bg-emerald-500/20 text-emerald-300" },
+  admin: { label: "Administrator", color: "bg-violet-500/20 text-violet-300" },
 };
 
 // ─── Sub-components ───────────────────────────────────────────────────────────
 
-function NavLink({ item }: { item: NavItem }) {
+function NavLink({ item, onClick }: { item: NavItem; onClick?: () => void }) {
   const pathname = usePathname();
   const isActive =
     pathname === item.href ||
@@ -135,6 +121,7 @@ function NavLink({ item }: { item: NavItem }) {
   return (
     <Link
       href={item.href}
+      onClick={onClick}
       className={`flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-all duration-150 ${
         isActive
           ? "nav-active text-white"
@@ -150,14 +137,14 @@ function NavLink({ item }: { item: NavItem }) {
   );
 }
 
-function SidebarSection({ title, items }: NavSection) {
+function SidebarSection({ title, items, onNavClick }: NavSection & { onNavClick?: () => void }) {
   return (
     <div className="space-y-0.5">
       <p className="px-3 pb-1 pt-2 text-[10px] font-semibold uppercase tracking-widest text-slate-500">
         {title}
       </p>
       {items.map((item) => (
-        <NavLink key={item.href} item={item} />
+        <NavLink key={item.href} item={item} onClick={onNavClick} />
       ))}
     </div>
   );
@@ -165,12 +152,33 @@ function SidebarSection({ title, items }: NavSection) {
 
 // ─── Main Sidebar ─────────────────────────────────────────────────────────────
 
-export default function Sidebar({ role }: { role?: Role }) {
-  const config = role ? roleConfig[role] : null;
+interface SidebarProps {
+  role: Role;
+  isOpen: boolean;
+  onClose: () => void;
+  userName: string;
+  userEmail: string;
+  userInitials: string;
+  roleLabel: string;
+}
+
+export default function Sidebar({
+  role,
+  isOpen,
+  onClose,
+  userName,
+  userEmail,
+  userInitials,
+  roleLabel,
+}: SidebarProps) {
+  const sections = sectionsByRole[role] || studentSections;
+  const badge = roleBadge[role] || roleBadge.student;
 
   return (
     <aside
-      className="sidebar-scroll fixed left-0 top-0 z-40 flex h-screen flex-col overflow-y-auto"
+      className={`sidebar-aside sidebar-scroll fixed left-0 top-0 z-40 flex h-screen flex-col overflow-y-auto ${
+        isOpen ? "sidebar-open" : ""
+      }`}
       style={{ width: "var(--sidebar-width)", background: "var(--sidebar-bg)" }}
     >
       {/* Logo */}
@@ -186,62 +194,34 @@ export default function Sidebar({ role }: { role?: Role }) {
 
       {/* Navigation */}
       <nav className="flex-1 px-3 py-3 space-y-1">
-        {config ? (
-          config.sections.map((section) => (
-            <SidebarSection
-              key={section.title}
-              title={section.title}
-              items={section.items}
-            />
-          ))
-        ) : (
-          /* Public / unauthenticated view */
+        {sections.map((section) => (
           <SidebarSection
-            title="Public"
-            items={[
-              { href: "/", label: "Home", icon: "🏠" },
-              { href: "/catalog", label: "Browse Catalog", icon: "📚" },
-              { href: "/auth/login", label: "Sign In", icon: "🔑" },
-              { href: "/auth/register", label: "Register", icon: "✏️" },
-            ]}
+            key={section.title}
+            title={section.title}
+            items={section.items}
+            onNavClick={onClose}
           />
-        )}
+        ))}
       </nav>
 
       {/* User footer */}
       <div className="border-t border-slate-800 px-3 py-3">
-        {config ? (
-          <div className="space-y-2">
-            {/* Role badge */}
-            <div className={`mx-1 rounded-md px-2 py-1 text-center text-xs font-semibold ${config.badgeColor}`}>
-              {config.badge}
+        <div className="space-y-2">
+          {/* Role badge */}
+          <div className={`mx-1 rounded-md px-2 py-1 text-center text-xs font-semibold ${badge.color}`}>
+            {roleLabel}
+          </div>
+          {/* User info */}
+          <div className="flex items-center gap-3 rounded-lg px-2 py-2">
+            <div className="flex h-8 w-8 items-center justify-center rounded-full bg-gradient-to-br from-blue-500 to-violet-500 text-sm font-bold text-white shadow">
+              {userInitials}
             </div>
-            {/* User info + logout */}
-            <div className="flex items-center gap-3 rounded-lg px-2 py-2">
-              <div className="flex h-8 w-8 items-center justify-center rounded-full bg-gradient-to-br from-blue-500 to-violet-500 text-sm font-bold text-white shadow">
-                {config.initials}
-              </div>
-              <div className="min-w-0 flex-1">
-                <p className="truncate text-xs font-semibold text-white">{config.name}</p>
-                <p className="truncate text-xs text-slate-400">{config.email}</p>
-              </div>
-              <Link
-                href="/auth/login"
-                title="Sign out"
-                className="flex-shrink-0 text-slate-500 hover:text-red-400 transition-colors text-xs"
-              >
-                ⏻
-              </Link>
+            <div className="min-w-0 flex-1">
+              <p className="truncate text-xs font-semibold text-white">{userName}</p>
+              <p className="truncate text-xs text-slate-400">{userEmail}</p>
             </div>
           </div>
-        ) : (
-          <Link
-            href="/auth/login"
-            className="flex w-full items-center justify-center gap-2 rounded-lg bg-blue-600 px-3 py-2 text-xs font-semibold text-white hover:bg-blue-500 transition-colors"
-          >
-            🔑 Sign In
-          </Link>
-        )}
+        </div>
       </div>
     </aside>
   );

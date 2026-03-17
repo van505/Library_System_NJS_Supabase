@@ -63,7 +63,7 @@ export default function AdminSettingsPage() {
       </div>
 
       <div className="grid gap-6 lg:grid-cols-2">
-        {/* Library Info */}
+        
         <div className="rounded-xl border border-slate-200 bg-white p-5 space-y-4">
           <h2 className="font-semibold text-slate-900 flex items-center gap-2">🏫 Library Information</h2>
           {(Object.entries(libraryInfo) as [keyof typeof libraryInfo, string][]).map(([key, val]) => (
@@ -83,7 +83,7 @@ export default function AdminSettingsPage() {
         </div>
 
         <div className="space-y-6">
-          {/* Notifications */}
+         
           <div className="rounded-xl border border-slate-200 bg-white p-5 space-y-4">
             <h2 className="font-semibold text-slate-900">🔔 Notifications</h2>
             {notifLabels.map((n) => (
@@ -102,7 +102,6 @@ export default function AdminSettingsPage() {
             ))}
           </div>
 
-          {/* System Preferences */}
           <div className="rounded-xl border border-slate-200 bg-white p-5 space-y-4">
             <h2 className="font-semibold text-slate-900">🔧 System Preferences</h2>
             <div className="space-y-2">
@@ -133,7 +132,7 @@ export default function AdminSettingsPage() {
         </div>
       </div>
 
-      {/* Danger Zone */}
+   
       <div className="rounded-xl border border-red-200 bg-red-50 p-5">
         <h2 className="mb-1 font-semibold text-red-800">⚠️ Danger Zone</h2>
         <p className="mb-3 text-xs text-red-600">Click once to arm, click again to confirm. Actions cannot be undone.</p>

@@ -88,7 +88,6 @@ export default function ManageStaffPage() {
         />
       )}
 
-      {/* Add Staff Modal */}
       {showAdd && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-sm p-4">
           <div className="w-full max-w-md animate-scaleIn rounded-2xl border border-slate-200 bg-white p-6 shadow-2xl space-y-3">
@@ -119,7 +118,6 @@ export default function ManageStaffPage() {
         </div>
       )}
 
-      {/* Edit Modal */}
       {editUser && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-sm p-4">
           <div className="w-full max-w-md animate-scaleIn rounded-2xl border border-slate-200 bg-white p-6 shadow-2xl space-y-3">

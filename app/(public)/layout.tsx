@@ -44,6 +44,20 @@ export default function PublicLayout({
             >
               AI Assistant
             </Link>
+            <Link
+              href="/about"
+              id="nav-about"
+              className="hidden sm:block rounded-lg px-3 py-1.5 text-sm font-medium text-slate-600 hover:bg-slate-100 hover:text-slate-900 transition-colors"
+            >
+              About
+            </Link>
+            <Link
+              href="/contact"
+              id="nav-contact"
+              className="hidden sm:block rounded-lg px-3 py-1.5 text-sm font-medium text-slate-600 hover:bg-slate-100 hover:text-slate-900 transition-colors"
+            >
+              Contact
+            </Link>
           </nav>
 
 

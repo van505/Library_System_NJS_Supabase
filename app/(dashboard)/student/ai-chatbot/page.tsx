@@ -1,5 +1,6 @@
+"use client";
 import AIAssistantView from "@/components/features/AIAssistantView";
 
-export default function ChatbotLegacyPage() {
+export default function StudentAIChatbotPage() {
   return <AIAssistantView isPublic={false} />;
 }

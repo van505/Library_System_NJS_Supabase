@@ -2,6 +2,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { createClient } from "@/lib/supabase/client";
 
 export default function RegisterPage() {
   const router = useRouter();
@@ -34,33 +35,30 @@ export default function RegisterPage() {
     if (!form.terms) return setError("You must accept the Library Policies and Terms of Service.");
 
     setLoading(true);
-    await new Promise((r) => setTimeout(r, 500));
 
-    const roleMap: Record<string, { home: string }> = {
-      student: { home: "/dashboard" },
-      staff: { home: "/staff/dashboard" },
-      admin: { home: "/admin/dashboard" },
-    };
+    const supabase = createClient();
 
+    const { error: signUpError } = await supabase.auth.signUp({
+      email: form.email.trim(),
+      password: form.password,
+      options: {
+        data: {
+          full_name: form.name.trim(),
+          role: form.role,
+        },
+      },
+    });
+
+    if (signUpError) {
+      setError(signUpError.message);
+      setLoading(false);
+      return;
+    }
+
+    // Redirect to the user's dashboard
     const role = form.role.toLowerCase();
-    const home = roleMap[role]?.home ?? "/dashboard";
-
-    // Persist new user so they can log back in after logout
-    try {
-      const existing = JSON.parse(localStorage.getItem("registeredUsers") ?? "[]") as Array<Record<string, string>>;
-      const newUser = { email: form.email.toLowerCase(), password: form.password, role, name: form.name, home };
-      const deduped = existing.filter((u) => u["email"] !== newUser.email);
-      localStorage.setItem("registeredUsers", JSON.stringify([...deduped, newUser]));
-    } catch { /* ignore */ }
-
-    // Store mock session
-    localStorage.setItem(
-      "mockSession",
-      JSON.stringify({ email: form.email, role, name: form.name })
-    );
-    localStorage.setItem("mockRole", role);
-
-    router.push(home);
+    router.push(`/${role}/dashboard`);
+    router.refresh();
   }
 
   return (
@@ -139,7 +137,7 @@ export default function RegisterPage() {
             <label htmlFor="terms" className="text-xs text-slate-400">
               I agree to the{" "}
               <Link
-                href="/admin/library-policies"
+                href="/about"
                 className="font-medium text-blue-400 hover:text-blue-300 transition-colors"
               >
                 Library Policies

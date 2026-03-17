@@ -1,31 +1,13 @@
 "use client";
-import { useState } from "react";
+import { useState, Suspense } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
+import { createClient } from "@/lib/supabase/client";
 
-const DEMO_USERS: Record<string, { password: string; role: string; name: string; home: string }> = {
-  "admin@library.edu": {
-    password: "admin123",
-    role: "admin",
-    name: "Admin User",
-    home: "/admin/dashboard",
-  },
-  "staff@library.edu": {
-    password: "staff123",
-    role: "staff",
-    name: "Carlo Librarian",
-    home: "/staff/dashboard",
-  },
-  "student@school.edu": {
-    password: "student123",
-    role: "student",
-    name: "Maria Santos",
-    home: "/dashboard",
-  },
-};
-
-export default function LoginPage() {
+function LoginContent() {
   const router = useRouter();
+  const searchParams = useSearchParams();
+  const redirectTo = searchParams.get("redirectTo");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
@@ -36,40 +18,46 @@ export default function LoginPage() {
     setError("");
     setLoading(true);
 
-    // Simulate a brief loading state
-    await new Promise((r) => setTimeout(r, 400));
+    const supabase = createClient();
 
-    const emailKey = email.toLowerCase().trim();
+    const { error: signInError } = await supabase.auth.signInWithPassword({
+      email: email.trim(),
+      password,
+    });
 
-    // 1. Check hardcoded demo users
-    let matchedUser = DEMO_USERS[emailKey];
-
-    // 2. Fall back to registered users stored in localStorage
-    if (!matchedUser) {
-      try {
-        const stored = JSON.parse(localStorage.getItem("registeredUsers") ?? "[]") as Array<{
-          email: string; password: string; role: string; name: string; home: string;
-        }>;
-        const found = stored.find((u) => u.email.toLowerCase() === emailKey);
-        if (found) matchedUser = found;
-      } catch { /* ignore parse errors */ }
-    }
-
-    if (!matchedUser || matchedUser.password !== password) {
-      setError("Invalid email or password. Check the demo credentials below.");
+    if (signInError) {
+      setError(signInError.message);
       setLoading(false);
       return;
     }
 
-    // Store mock session
-    localStorage.setItem(
-      "mockSession",
-      JSON.stringify({ email, role: matchedUser.role, name: matchedUser.name })
-    );
-    // Also set mockRole for the dashboard layout role switcher
-    localStorage.setItem("mockRole", matchedUser.role);
+    // Get the user's role from profiles
+    const {
+      data: { user },
+    } = await supabase.auth.getUser();
 
-    router.push(matchedUser.home);
+    if (!user) {
+      setError("An unexpected error occurred. Please try again.");
+      setLoading(false);
+      return;
+    }
+
+    const { data: profile } = await supabase
+      .from("profiles")
+      .select("role")
+      .eq("id", user.id)
+      .single();
+
+    const role = (profile?.role as string) || "student";
+
+    // Redirect to the intended page or the user's dashboard
+    if (redirectTo) {
+      router.push(redirectTo);
+    } else {
+      router.push(`/${role}/dashboard`);
+    }
+
+    router.refresh();
   }
 
   return (
@@ -167,20 +155,6 @@ export default function LoginPage() {
         </div>
       </div>
 
-      {/* Demo credentials */}
-      <div className="mt-4 rounded-xl border border-amber-500/20 bg-amber-500/10 p-3 text-center space-y-0.5">
-        <p className="text-xs font-semibold text-amber-400">Demo Credentials</p>
-        <p className="text-xs text-amber-300/80">
-          <strong>Admin:</strong> admin@library.edu · admin123
-        </p>
-        <p className="text-xs text-amber-300/70">
-          <strong>Staff:</strong> staff@library.edu · staff123
-        </p>
-        <p className="text-xs text-amber-300/60">
-          <strong>Student:</strong> student@school.edu · student123
-        </p>
-      </div>
-
       {/* Browse without signing in */}
       <div className="mt-4 text-center">
         <Link
@@ -192,5 +166,13 @@ export default function LoginPage() {
         </Link>
       </div>
     </div>
+  );
+}
+
+export default function LoginPage() {
+  return (
+    <Suspense fallback={<div className="w-full text-center text-slate-400 text-sm py-10">Loading...</div>}>
+      <LoginContent />
+    </Suspense>
   );
 }

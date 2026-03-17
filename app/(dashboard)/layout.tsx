@@ -2,24 +2,9 @@
 import { useState, useEffect } from "react";
 import { useRouter, usePathname } from "next/navigation";
 import Link from "next/link";
-import Sidebar, { type Role } from "@/components/layout/sidebar";
-
-// ─────────────────────────────────────────────────────────────────────────────
-// 🔧 DEV: mockRole toggle — switch between student / staff / admin in the header.
-//    Replace with real Supabase session lookup in Phase 2.
-// ─────────────────────────────────────────────────────────────────────────────
-
-const ROLE_HOME: Record<string, string> = {
-  student: "/dashboard",
-  staff: "/staff/dashboard",
-  admin: "/admin/dashboard",
-};
-
-const ROLE_META: Record<string, { label: string; dot: string; initials: string; name: string }> = {
-  student: { label: "Student", dot: "bg-blue-500", initials: "MS", name: "Maria Santos" },
-  staff: { label: "Staff", dot: "bg-emerald-500", initials: "CL", name: "Carlo Librarian" },
-  admin: { label: "Admin", dot: "bg-violet-500", initials: "AU", name: "Admin User" },
-};
+import Sidebar from "@/components/layout/sidebar";
+import { useAuth } from "@/components/providers/AuthProvider";
+import { useNotifications } from "@/lib/hooks/useNotifications";
 
 export default function DashboardLayout({
   children,
@@ -28,57 +13,39 @@ export default function DashboardLayout({
 }) {
   const router = useRouter();
   const pathname = usePathname();
-  const [mockRole, setMockRole] = useState<Role>("student");
-  const [rolePickerOpen, setRolePickerOpen] = useState(false);
-  const [authChecked, setAuthChecked] = useState(false);
-  const [sessionName, setSessionName] = useState("");
+  const { user, profile, loading, signOut } = useAuth();
+  const { unreadCount } = useNotifications();
+  const [sidebarOpen, setSidebarOpen] = useState(false);
 
-  // Auth guard + persist role in localStorage
+  // Derive the role from the current URL path prefix
+  const role = pathname.startsWith("/admin")
+    ? "admin"
+    : pathname.startsWith("/staff")
+      ? "staff"
+      : "student";
+
+  // Initials from full name
+  const initials = profile?.full_name
+    ? profile.full_name
+        .split(" ")
+        .map((n) => n[0])
+        .join("")
+        .toUpperCase()
+        .slice(0, 2)
+    : "U";
+
+  const displayName = profile?.full_name || user?.email || "User";
+
+  const roleLabel =
+    role === "admin" ? "Administrator" : role === "staff" ? "Library Staff" : "Student";
+
+  // Close sidebar on route change (mobile)
   useEffect(() => {
-    const session = localStorage.getItem("mockSession");
-    if (!session) {
-      router.replace("/auth/login");
-      return;
-    }
-    try {
-      const parsed = JSON.parse(session);
-      if (parsed?.name) setSessionName(parsed.name);
-      if (parsed?.role && ["student", "staff", "admin"].includes(parsed.role)) {
-        setMockRole(parsed.role as Role);
-        localStorage.setItem("mockRole", parsed.role);
-      }
-    } catch {
-      router.replace("/auth/login");
-      return;
-    }
-    // Also respect any existing mockRole override
-    const saved = localStorage.getItem("mockRole") as Role;
-    if (saved && ["student", "staff", "admin"].includes(saved)) {
-      setMockRole(saved);
-    }
-    setAuthChecked(true);
-  }, [router]);
+    setSidebarOpen(false);
+  }, [pathname]);
 
-  function switchRole(role: Role) {
-    if (!role) return;
-    setMockRole(role);
-    localStorage.setItem("mockRole", role);
-    // Update session role too
-    const session = localStorage.getItem("mockSession");
-    if (session) {
-      try {
-        const parsed = JSON.parse(session);
-        localStorage.setItem("mockSession", JSON.stringify({ ...parsed, role }));
-      } catch { /* ignore */ }
-    }
-    setRolePickerOpen(false);
-    router.push(ROLE_HOME[role]);
-  }
-
-  const meta = mockRole ? ROLE_META[mockRole] : ROLE_META.student;
-
-  // Don't render the dashboard until auth is confirmed
-  if (!authChecked) {
+  // Show loading state while auth is being checked
+  if (loading) {
     return (
       <div className="flex min-h-screen items-center justify-center bg-slate-50">
         <div className="flex flex-col items-center gap-3 text-slate-400">
@@ -91,18 +58,45 @@ export default function DashboardLayout({
 
   return (
     <div className="flex min-h-screen bg-slate-50">
-      <Sidebar role={mockRole} />
+      {/* Mobile backdrop */}
+      {sidebarOpen && (
+        <div
+          className="sidebar-backdrop"
+          onClick={() => setSidebarOpen(false)}
+        />
+      )}
+
+      <Sidebar
+        role={role}
+        isOpen={sidebarOpen}
+        onClose={() => setSidebarOpen(false)}
+        userName={displayName}
+        userEmail={user?.email || ""}
+        userInitials={initials}
+        roleLabel={roleLabel}
+      />
 
       {/* Main area */}
-      <div
-        className="flex flex-1 flex-col"
-        style={{ marginLeft: "var(--sidebar-width)" }}
-      >
+      <div className="flex flex-1 flex-col sidebar-main-offset">
         {/* Top Navbar */}
-        <header className="sticky top-0 z-30 flex h-14 items-center justify-between border-b border-slate-200 bg-white/90 backdrop-blur-sm px-6 shadow-sm">
-          {/* Left: Search */}
+        <header className="sticky top-0 z-30 flex h-14 items-center justify-between border-b border-slate-200 bg-white/90 backdrop-blur-sm px-4 sm:px-6 shadow-sm">
+          {/* Left: Hamburger + Search */}
           <div className="flex items-center gap-3">
-            <div className="relative">
+            {/* Hamburger — visible only on mobile */}
+            <button
+              id="sidebar-toggle"
+              onClick={() => setSidebarOpen((v) => !v)}
+              className="sidebar-hamburger flex h-8 w-8 items-center justify-center rounded-lg text-slate-500 hover:bg-slate-100 hover:text-slate-700 transition-colors"
+              aria-label="Toggle sidebar"
+            >
+              <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
+                <line x1="3" y1="5" x2="17" y2="5" />
+                <line x1="3" y1="10" x2="17" y2="10" />
+                <line x1="3" y1="15" x2="17" y2="15" />
+              </svg>
+            </button>
+
+            <div className="relative hidden sm:block">
               <span className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-sm">🔍</span>
               <input
                 id="global-search"
@@ -113,56 +107,8 @@ export default function DashboardLayout({
             </div>
           </div>
 
-          {/* Right: Dev toggle + notifications + avatar */}
+          {/* Right: notifications + avatar */}
           <div className="flex items-center gap-3">
-            {/* ── DEV role switcher ── */}
-            <div className="relative">
-              <button
-                id="mock-role-toggle"
-                onClick={() => setRolePickerOpen((v) => !v)}
-                className="hidden sm:flex items-center gap-2 rounded-full border border-dashed border-amber-400/60 bg-amber-50 px-3 py-1 text-xs font-semibold text-amber-700 hover:bg-amber-100 transition-colors"
-                title="DEV: Switch role to test different views"
-              >
-                <span className="text-[10px] font-bold text-amber-500 uppercase tracking-widest">DEV</span>
-                <span className={`h-2 w-2 rounded-full ${meta.dot}`} />
-                {meta.label}
-                <span className="text-amber-500">▾</span>
-              </button>
-
-              {rolePickerOpen && (
-                <>
-                  {/* Backdrop */}
-                  <div
-                    className="fixed inset-0 z-10"
-                    onClick={() => setRolePickerOpen(false)}
-                  />
-                  <div className="absolute right-0 top-full mt-1 z-20 w-44 rounded-xl border border-slate-200 bg-white py-1 shadow-lg animate-scaleIn">
-                    <p className="px-3 py-1.5 text-[10px] font-semibold uppercase tracking-widest text-slate-400">
-                      Switch Role
-                    </p>
-                    {(["student", "staff", "admin"] as Role[]).map((r) => {
-                      if (!r) return null;
-                      const m = ROLE_META[r];
-                      return (
-                        <button
-                          key={r}
-                          id={`role-option-${r}`}
-                          onClick={() => switchRole(r)}
-                          className={`flex w-full items-center gap-2.5 px-3 py-2 text-sm font-medium transition-colors hover:bg-slate-50 ${
-                            mockRole === r ? "text-blue-600" : "text-slate-700"
-                          }`}
-                        >
-                          <span className={`h-2 w-2 rounded-full ${m.dot}`} />
-                          {m.label}
-                          {mockRole === r && <span className="ml-auto text-blue-600">✓</span>}
-                        </button>
-                      );
-                    })}
-                  </div>
-                </>
-              )}
-            </div>
-
             {/* Notifications */}
             <button
               id="notifications-btn"
@@ -170,30 +116,31 @@ export default function DashboardLayout({
               className="relative flex h-8 w-8 items-center justify-center rounded-full bg-slate-100 text-slate-600 hover:bg-slate-200 transition-colors"
             >
               🔔
-              <span className="absolute -right-0.5 -top-0.5 flex h-3.5 w-3.5 items-center justify-center rounded-full bg-red-500 text-[8px] font-bold text-white">
-                3
-              </span>
+              {unreadCount > 0 && (
+                <span className="absolute -right-0.5 -top-0.5 flex h-3.5 w-3.5 items-center justify-center rounded-full bg-red-500 text-[8px] font-bold text-white notification-pulse">
+                  {unreadCount > 9 ? "9+" : unreadCount}
+                </span>
+              )}
             </button>
 
             {/* User avatar + Logout */}
             <div className="flex items-center gap-1.5">
               <Link
-                href="/profile"
+                href={`/${role}/profile`}
                 id="user-profile-link"
                 className="flex items-center gap-2.5 rounded-full border border-slate-200 bg-slate-50 pl-2 pr-3 py-1 hover:bg-slate-100 transition-colors"
               >
                 <div className="flex h-6 w-6 items-center justify-center rounded-full bg-gradient-to-br from-blue-500 to-violet-500 text-xs font-bold text-white">
-                  {meta.initials}
+                  {initials}
                 </div>
                 <span className="hidden sm:block text-xs font-medium text-slate-700">
-                  {sessionName || meta.name}
+                  {displayName}
                 </span>
               </Link>
               <button
                 id="logout-btn"
-                onClick={() => {
-                  localStorage.removeItem("mockSession");
-                  localStorage.removeItem("mockRole");
+                onClick={async () => {
+                  await signOut();
                   router.push("/auth/login");
                 }}
                 title="Sign out"
@@ -206,7 +153,7 @@ export default function DashboardLayout({
         </header>
 
         {/* Page content */}
-        <main className="flex-1 p-6">
+        <main className="flex-1 p-4 sm:p-6">
           <div className="animate-fadeIn">{children}</div>
         </main>
       </div>

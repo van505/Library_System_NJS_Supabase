@@ -36,7 +36,7 @@ export default function ReportsPage() {
         </button>
       </div>
 
-      {/* Summary */}
+     
       <div className="grid gap-4 md:grid-cols-4">
         {[
           { label: "Total Transactions", value: "1,284", icon: "📋", bg: "#eff6ff" },
@@ -55,7 +55,7 @@ export default function ReportsPage() {
       </div>
 
       <div className="grid gap-6 lg:grid-cols-2">
-        {/* Monthly Chart */}
+        
         <div className="rounded-xl border border-slate-200 bg-white p-5">
           <h2 className="mb-4 font-semibold text-slate-900">📈 Monthly Borrows vs Returns</h2>
           <div className="flex items-end gap-3 h-40">
@@ -83,7 +83,7 @@ export default function ReportsPage() {
           </div>
         </div>
 
-        {/* Genre Popularity */}
+        
         <div className="rounded-xl border border-slate-200 bg-white p-5">
           <h2 className="mb-4 font-semibold text-slate-900">📚 Most Popular Genres</h2>
           <div className="space-y-3">
@@ -105,7 +105,7 @@ export default function ReportsPage() {
         </div>
       </div>
 
-      {/* Most Borrowed Books */}
+    
       <div className="rounded-xl border border-slate-200 bg-white overflow-hidden">
         <div className="border-b border-slate-100 bg-slate-50 px-5 py-3">
           <h2 className="font-semibold text-slate-900">🔥 Most Borrowed Books (This Academic Year)</h2>
