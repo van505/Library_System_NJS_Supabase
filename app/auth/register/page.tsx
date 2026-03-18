@@ -43,7 +43,7 @@ export default function RegisterPage() {
       options: {
         data: {
           full_name: form.name.trim(),
-          role: "student", // Students only — staff/admin are provisioned by the system admin
+          role: "student",
         },
       },
     });
@@ -54,7 +54,6 @@ export default function RegisterPage() {
       return;
     }
 
-    // All new registrations are students
     router.push("/student/dashboard");
     router.refresh();
   }
@@ -72,7 +71,7 @@ export default function RegisterPage() {
 
       {/* Staff / Admin notice */}
       <div className="mb-4 rounded-xl border border-amber-500/30 bg-amber-500/10 px-4 py-3 text-xs text-amber-300">
-        🛡️ <strong>Staff & Admin accounts</strong> must be provisioned by the System Administrator.
+        🛡️ <strong>Staff &amp; Admin accounts</strong> must be provisioned by the System Administrator.
       </div>
 
       {/* Card */}
@@ -104,7 +103,7 @@ export default function RegisterPage() {
                 id={f.id}
                 type={f.type}
                 placeholder={f.placeholder}
-                value={form[f.id]}
+                value={form[f.id] as string}
                 onChange={(e) => update(f.id, e.target.value)}
                 className="block w-full rounded-xl border border-white/10 bg-white/10 px-4 py-3 text-sm text-white placeholder:text-slate-500 focus:border-blue-400 focus:bg-white/15 focus:outline-none focus:ring-2 focus:ring-blue-500/30 transition-all"
               />

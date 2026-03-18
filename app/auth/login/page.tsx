@@ -13,6 +13,18 @@ function LoginContent() {
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
 
+  function normalizeRole(role: unknown): "admin" | "staff" | "student" {
+    if (role === "admin" || role === "staff" || role === "student") return role;
+    return "student";
+  }
+
+  function isSafeRedirectTarget(path: string | null): path is string {
+    if (!path) return false;
+    if (!path.startsWith("/")) return false;
+    if (path.startsWith("//")) return false;
+    return true;
+  }
+
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     setError("");
@@ -48,13 +60,18 @@ function LoginContent() {
       .eq("id", user.id)
       .single();
 
-    const role = (profile?.role as string) || "student";
+    const role = normalizeRole(profile?.role);
 
     // Redirect to the intended page or the user's dashboard
-    if (redirectTo) {
-      router.push(redirectTo);
+    const dashboardPath = `/${role}/dashboard`;
+    const protectedRoute = /^\/(student|staff|admin)(\/|$)/;
+
+    if (isSafeRedirectTarget(redirectTo)) {
+      const isProtected = protectedRoute.test(redirectTo);
+      const isAllowedProtected = redirectTo.startsWith(`/${role}`);
+      router.push(!isProtected || isAllowedProtected ? redirectTo : dashboardPath);
     } else {
-      router.push(`/${role}/dashboard`);
+      router.push(dashboardPath);
     }
 
     router.refresh();

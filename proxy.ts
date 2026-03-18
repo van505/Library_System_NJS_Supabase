@@ -57,14 +57,13 @@ export async function proxy(request: NextRequest) {
         .eq("id", user.id)
         .single();
 
-      const role = profile?.role as string | undefined;
+      const role = profile?.role as "admin" | "staff" | "student" | undefined;
 
       if (role) {
         const allowedPrefix = `/${role}`;
         if (!pathname.startsWith(allowedPrefix)) {
           const url = request.nextUrl.clone();
-          const strippedPath = pathname.replace(/^\/(student|staff|admin)/, "");
-          url.pathname = `${allowedPrefix}${strippedPath || "/dashboard"}`;
+          url.pathname = `${allowedPrefix}/dashboard`;
           return NextResponse.redirect(url);
         }
       }

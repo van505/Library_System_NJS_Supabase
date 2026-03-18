@@ -39,10 +39,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    const supabase = createClient();
+    let supabase: ReturnType<typeof createClient> | null = null;
 
     async function loadUser() {
       try {
+        supabase = createClient();
         const {
           data: { user },
         } = await supabase.auth.getUser();
@@ -65,25 +66,35 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
     loadUser();
 
-    const {
-      data: { subscription },
-    } = supabase.auth.onAuthStateChange(async (_event, session) => {
-      if (session?.user) {
-        setUser(session.user);
-        const { data } = await supabase
-          .from("profiles")
-          .select("role, full_name")
-          .eq("id", session.user.id)
-          .single();
-        if (data) setProfile(data as UserProfile);
-      } else {
-        setUser(null);
-        setProfile(null);
-      }
-      setLoading(false);
-    });
+    let unsubscribe: (() => void) | undefined;
 
-    return () => subscription.unsubscribe();
+    try {
+      supabase = supabase ?? createClient();
+      const {
+        data: { subscription },
+      } = supabase.auth.onAuthStateChange(async (_event, session) => {
+        if (!supabase) return;
+        if (session?.user) {
+          setUser(session.user);
+          const { data } = await supabase
+            .from("profiles")
+            .select("role, full_name")
+            .eq("id", session.user.id)
+            .single();
+          if (data) setProfile(data as UserProfile);
+        } else {
+          setUser(null);
+          setProfile(null);
+        }
+        setLoading(false);
+      });
+      unsubscribe = () => subscription.unsubscribe();
+    } catch {
+      // If Supabase env vars are missing, don't block rendering forever.
+      setLoading(false);
+    }
+
+    return () => unsubscribe?.();
   }, []);
 
   async function signOut() {
